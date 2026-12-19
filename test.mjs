@@ -130,5 +130,47 @@ check("退出后失效", out.status === 200 && meAfter.status === 401);
 const raw = db.prepare("SELECT password_hash FROM users").get();
 check("密码落库为哈希", raw.password_hash.length === 64 && !raw.password_hash.includes("password"));
 
+
+// 管理员后台
+const regAdmin = await call("POST", "/api/register", { username: "站长", password: "password123" });
+db.prepare("UPDATE users SET role='admin' WHERE username='站长'").run();
+const adminLogin = await call("POST", "/api/login", { username: "站长", password: "password123" });
+const atk = adminLogin.data.token;
+check("管理员 role 返回", adminLogin.data.user.role === "admin");
+const forbidden = await call("GET", "/api/admin/overview", null, tk2);
+check("普通用户调管理接口 403", forbidden.status === 403);
+const ov = await call("GET", "/api/admin/overview", null, atk);
+check("后台概览数字", ov.status === 200 && ov.data.stats.users === 3 && ov.data.stats.posts >= 1 && ov.data.stats.coins_total > 0);
+const userList = await call("GET", "/api/admin/users?q=" + encodeURIComponent("打赏"), null, atk);
+check("后台搜用户", userList.data.users.length === 1 && userList.data.users[0].username === "打赏员");
+const targetId = userList.data.users[0].id;
+const adj = await call("POST", `/api/admin/users/${targetId}/coins`, { delta: 200, note: "测试奖励" }, atk);
+check("管理员加金币", adj.status === 200 && adj.data.coins === userList.data.users[0].coins + 200);
+const adjBad = await call("POST", `/api/admin/users/${targetId}/coins`, { delta: -99999 }, atk);
+check("扣币超余额拒绝", adjBad.status === 400);
+const banSelf = await call("POST", `/api/admin/users/${regAdmin.data.user.id}/ban`, { banned: true }, atk);
+check("不能封禁自己", banSelf.status === 400);
+const ban = await call("POST", `/api/admin/users/${targetId}/ban`, { banned: true }, atk);
+const bannedLogin = await call("POST", "/api/login", { username: "打赏员", password: "password123" });
+const bannedMe = await call("GET", "/api/me", null, tk2);
+check("封禁后登录被拒+旧token失效", ban.status === 200 && bannedLogin.status === 403 && bannedMe.status === 401);
+await call("POST", `/api/admin/users/${targetId}/ban`, { banned: false }, atk);
+const unbanLogin = await call("POST", "/api/login", { username: "打赏员", password: "password123" });
+check("解封后可登录", unbanLogin.status === 200);
+const reset = await call("POST", `/api/admin/users/${targetId}/reset-password`, {}, atk);
+const tempLogin = await call("POST", "/api/login", { username: "打赏员", password: reset.data.temp_password });
+check("重置密码临时密码可登录", reset.status === 200 && !!reset.data.temp_password && tempLogin.status === 200);
+const adminPosts = await call("GET", "/api/admin/posts", null, atk);
+check("后台帖子列表", adminPosts.data.posts.length >= 1 && adminPosts.data.posts[0].author.username);
+const adminComments = await call("GET", "/api/admin/comments", null, atk);
+check("后台评论列表", adminComments.data.comments.length >= 1);
+const delCmt = await call("DELETE", `/api/admin/comments/${adminComments.data.comments[0].id}`, null, atk);
+check("管理员删评论", delCmt.status === 200);
+const delUser = await call("DELETE", `/api/admin/users/${targetId}`, null, atk);
+const goneLogin = await call("POST", "/api/login", { username: "打赏员", password: reset.data.temp_password });
+check("管理员删用户", delUser.status === 200 && goneLogin.status === 401);
+const ov2 = await call("GET", "/api/admin/overview", null, atk);
+check("管理日志记录", ov2.data.logs.length >= 5 && ov2.data.logs.some(l => l.action === "delete_user"));
+
 console.log(`\n${pass} 过 / ${fail} 败`);
 process.exit(fail ? 1 : 0);

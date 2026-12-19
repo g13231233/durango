@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>夜火广场 · 管理后台</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%231a1712%22/%3E%3Cg%20transform%3D%22translate%283.6%203.6%29%20scale%280.7%29%22%20fill%3D%22none%22%20stroke%3D%22%23ff7a45%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203q1%204%204%206.5t3%205.5a1%201%200%200%201-14%200%205%205%200%200%201%201-3%201%201%200%200%200%205%200c0-2-1.5-3-1.5-5q0-2%202.5-4%22/%3E%3C/g%3E%3C/svg%3E">
+<!-- 图标：Lucide（ISC 许可证，https://lucide.dev），仅内联用到的 SVG -->
+<style>
+:root{--bg:#faf9f6;--surface:#fff;--ink:#1a1712;--ink2:#55504a;--muted:#9a948a;
+--line:#ece8e0;--line2:#f3f0e9;--accent:#f04e23;--accent-deep:#d63f16;--accent-soft:#fdeee8;
+--gold:#c98a12;--gold-soft:#faf0da;--danger:#c0392b;--danger-soft:#fdf0ee;--ok:#0e8a74;
+--radius:18px;--shadow:0 1px 2px rgba(26,23,18,.04),0 8px 28px -12px rgba(26,23,18,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+input{font-family:inherit;font-size:16px;color:var(--ink)}
+svg.ic{width:20px;height:20px;flex:none;stroke-width:1.9}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.86);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line2)}
+.head{display:flex;align-items:center;gap:12px;padding:14px 0;min-height:58px}
+.head .shield{width:38px;height:38px;border-radius:11px;background:var(--ink);color:#ff8a5c;display:grid;place-items:center;box-shadow:var(--shadow)}
+.head h1{margin:0;font-size:18px;font-weight:900;letter-spacing:.12em}
+.head .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.head .spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:700;transition:transform .15s,background .15s}
+.btn svg{width:16px;height:16px}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px -8px rgba(240,78,35,.65)}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+.btn-block{width:100%}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:12px 0}
+.hidden{display:none!important}
+.login-box{max-width:400px;margin:56px auto 0}
+.field{width:100%;border:1px solid var(--line);border-radius:13px;background:var(--bg);padding:12px 14px;outline:none}
+.field:focus{border-color:#f2b8a6;background:#fff}
+.form-label{font-size:13px;font-weight:700;display:block;margin:16px 0 7px;color:var(--ink2)}
+.tabs{display:flex;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+.tab{display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:999px;font-size:14.5px;font-weight:700;color:var(--ink2);background:var(--surface);border:1px solid var(--line)}
+.tab svg{width:16px;height:16px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--surface);border:1px solid var(--line2);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.stat .num{font-size:30px;font-weight:900;letter-spacing:.01em}
+.stat .lab{font-size:13px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px}
+.stat .lab svg{width:15px;height:15px;color:var(--accent)}
+.stat .today{font-size:12.5px;color:var(--ok);font-weight:700;margin-top:6px}
+.search-row{display:flex;gap:8px;margin:14px 0 4px}
+.search-row .field{flex:1}
+.row-item{display:flex;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line2);align-items:flex-start}
+.row-item:last-child{border-bottom:none}
+.ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:16px;font-weight:800;color:#fff;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava.c0{background:linear-gradient(140deg,#f04e23,#f5833a)}.ava.c1{background:linear-gradient(140deg,#0e8a74,#2db89b)}
+.ava.c2{background:linear-gradient(140deg,#b7791f,#e0aa3e)}.ava.c3{background:linear-gradient(140deg,#5b5bd6,#8b7ee8)}
+.ava.c4{background:linear-gradient(140deg,#c2407a,#e86a9c)}.ava.c5{background:linear-gradient(140deg,#2e6fb7,#5aa3dd)}
+.ava.c6{background:linear-gradient(140deg,#4a6741,#7ba05b)}.ava.c7{background:linear-gradient(140deg,#3d3a36,#6e675e)}
+.grow{flex:1;min-width:0}
+.name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.meta svg{width:13px;height:13px;vertical-align:-2px}
+.meta{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.6;word-break:break-word}
+.body-text{font-size:14.5px;line-height:1.65;color:#33302a;white-space:pre-wrap;word-break:break-word;margin-top:4px}
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;border-radius:999px;padding:2.5px 8px}
+.tag svg{width:11px;height:11px}
+.tag.lv{color:var(--gold);background:var(--gold-soft)}
+.tag.admin{color:#fff;background:var(--accent)}
+.tag.banned{color:var(--danger);background:var(--danger-soft)}
+.tag.coin{color:var(--gold);background:var(--gold-soft)}
+.ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.op{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);background:#fff}
+.op svg{width:14px;height:14px}
+.op:active{transform:scale(.95)}
+.op.danger{color:var(--danger);border-color:#f3d2cc}
+.op.warn{color:var(--accent-deep);border-color:#f6cfc0}
+.empty{text-align:center;color:var(--muted);padding:42px 24px;font-size:14.5px}
+.section-title{font-size:16.5px;font-weight:800;margin:22px 2px 2px;display:flex;align-items:center;gap:8px}
+.section-title svg{width:18px;height:18px;color:var(--accent)}
+.log-row{font-size:13.5px;padding:10px 2px;border-bottom:1px solid var(--line2);line-height:1.6}
+.log-row:last-child{border-bottom:none}
+.log-row .time{color:var(--muted);font-size:12px}
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);background:var(--ink);color:#fff;
+padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-mask{position:fixed;inset:0;background:rgba(26,23,18,.45);display:none;place-items:center;z-index:50;padding:20px}
+.modal-mask.show{display:grid}
+.modal{background:#fff;border-radius:20px;padding:24px;max-width:400px;width:100%;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 10px;font-size:17px}
+.modal .temp{font-size:22px;font-weight:900;letter-spacing:.06em;background:var(--bg);border:1px dashed var(--line);border-radius:13px;padding:14px;text-align:center;margin:12px 0;user-select:all}
+.modal p{font-size:14px;color:var(--ink2);line-height:1.7;margin:0}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <span class="shield" data-icon="shield"></span>
+  <div><h1>管理后台</h1><div class="sub">夜火广场 · 仅管理员</div></div>
+  <div class="spacer"></div>
+  <a class="btn btn-ghost" href="/" style="text-decoration:none"><span data-icon="arrow-left"></span>回广场</a>
+  <button class="btn btn-ghost hidden" id="logout-btn"><span data-icon="log-out"></span>退出</button>
+</div></header>
+
+<main class="wrap">
+  <!-- 未登录 / 无权限 -->
+  <section id="gate" class="login-box">
+    <div class="card" id="login-card">
+      <div class="section-title" style="margin-top:0"><span data-icon="shield"></span>管理员登录</div>
+      <p class="meta" style="font-size:13.5px">用管理员账号登录（站长账号或 Admin 账号均可）。</p>
+      <label class="form-label">用户名</label>
+      <input class="field" id="login-username" autocomplete="username" placeholder="管理员用户名">
+      <label class="form-label">密码</label>
+      <input class="field" id="login-password" type="password" autocomplete="current-password" placeholder="密码">
+      <div style="height:18px"></div>
+      <button class="btn btn-primary btn-block" id="login-btn">登录后台</button>
+    </div>
+    <div class="card hidden" id="denied-card" style="text-align:center;padding:36px 24px">
+      <div class="section-title" style="justify-content:center;margin-top:0"><span data-icon="ban"></span>无权限</div>
+      <p class="meta" style="font-size:14px" id="denied-text">当前账号不是管理员，不能进入后台。</p>
+      <div style="height:14px"></div>
+      <button class="btn btn-ghost" id="switch-btn">换管理员账号登录</button>
+    </div>
+  </section>
+
+  <!-- 后台主体 -->
+  <section id="panel" class="hidden">
+    <div class="tabs">
+      <button class="tab on" data-tab="overview"><span data-icon="layout-dashboard"></span>概览</button>
+      <button class="tab" data-tab="users"><span data-icon="users"></span>用户</button>
+      <button class="tab" data-tab="posts"><span data-icon="file-text"></span>帖子</button>
+      <button class="tab" data-tab="comments"><span data-icon="message-circle"></span>评论</button>
+    </div>
+
+    <div id="tab-overview">
+      <div class="stats" id="stats"></div>
+      <div class="section-title"><span data-icon="history"></span>最近管理操作</div>
+      <div class="card" id="logs" style="padding:8px 18px"></div>
+    </div>
+
+    <div id="tab-users" class="hidden">
+      <div class="search-row">
+        <input class="field" id="user-q" placeholder="搜索用户名 / 昵称">
+        <button class="btn btn-primary" id="user-search-btn"><span data-icon="search"></span>搜索</button>
+      </div>
+      <div class="card" id="user-list" style="padding:6px 18px"></div>
+    </div>
+
+    <div id="tab-posts" class="hidden">
+      <div class="search-row">
+        <input class="field" id="post-q" placeholder="搜索帖子内容 / 作者">
+        <button class="btn btn-primary" id="post-search-btn"><span data-icon="search"></span>搜索</button>
+      </div>
+      <div class="card" id="post-list" style="padding:6px 18px"></div>
+    </div>
+
+    <div id="tab-comments" class="hidden">
+      <div class="search-row">
+        <input class="field" id="comment-q" placeholder="搜索评论内容 / 作者">
+        <button class="btn btn-primary" id="comment-search-btn"><span data-icon="search"></span>搜索</button>
+      </div>
+      <div class="card" id="comment-list" style="padding:6px 18px"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-mask" id="temp-mask"><div class="modal">
+  <h3>临时密码已生成</h3>
+  <p id="temp-who"></p>
+  <div class="temp" id="temp-pw"></div>
+  <p>把这个临时密码发给用户，他登录后请尽快在设置里改掉。此密码只显示这一次。</p>
+  <div style="height:16px"></div>
+  <button class="btn btn-primary btn-block" id="temp-close">知道了</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+/* Lucide 图标（ISC 许可证）内联 SVG，仅用到以下图标 */
+const ICONS = {
+  "shield": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  "log-out": '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+  "ban": '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  "layout-dashboard": '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  "file-text": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+  "history": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  "search": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  "coins": '<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/>',
+  "sparkles": '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  "heart": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  "gift": '<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+  "image": '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+};
+const icon = (name, cls = "ic") =>
+  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+document.querySelectorAll("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
+
+let token = localStorage.getItem("yh_token") || "";
+let me = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg, ms = 2800) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms);
+}
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    method: opts.method || "GET",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || "出错了，稍后再试"); e.status = res.status; throw e; }
+  return data;
+}
+const fmtDate = (iso) => new Date(iso).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const avatarHtml = (u) => u.avatar_image_id
+  ? `<div class="ava"><img src="/api/images/${u.avatar_image_id}" alt="" loading="lazy"></div>`
+  : `<div class="ava ${esc(u.avatar_style || "c0")}">${esc([...(u.nickname || u.username || "?")][0] || "?")}</div>`;
+
+function showGate(denied) {
+  $("gate").classList.remove("hidden"); $("panel").classList.add("hidden");
+  $("login-card").classList.toggle("hidden", !!denied);
+  $("denied-card").classList.toggle("hidden", !denied);
+  $("logout-btn").classList.add("hidden");
+}
+function showPanel() {
+  $("gate").classList.add("hidden"); $("panel").classList.remove("hidden");
+  $("logout-btn").classList.remove("hidden");
+  loadOverview(); loadUsers(); loadPosts(); loadComments();
+}
+async function checkAuth() {
+  if (!token) return showGate(false);
+  try {
+    me = (await api("/api/me")).user;
+    if (me.role !== "admin") {
+      $("denied-text").textContent = `当前账号「${me.nickname}（@${me.username}）」不是管理员，不能进入后台。`;
+      return showGate(true);
+    }
+    showPanel();
+  } catch { token = ""; localStorage.removeItem("yh_token"); showGate(false); }
+}
+$("login-btn").onclick = async () => {
+  const username = $("login-username").value.trim(), password = $("login-password").value;
+  if (!username || !password) return toast("填一下用户名和密码");
+  try {
+    const r = await api("/api/login", { method: "POST", body: { username, password } });
+    token = r.token; me = r.user; localStorage.setItem("yh_token", token);
+    if (me.role !== "admin") {
+      $("denied-text").textContent = `账号「${me.nickname}（@${me.username}）」登录成功，但不是管理员，不能进入后台。`;
+      return showGate(true);
+    }
+    toast("欢迎回来，管理员"); showPanel();
+  } catch (e) { toast(e.message); }
+};
+$("login-password").addEventListener("keydown", (e) => { if (e.key === "Enter") $("login-btn").click(); });
+$("switch-btn").onclick = async () => {
+  try { await api("/api/logout", { method: "POST" }); } catch {}
+  token = ""; me = null; localStorage.removeItem("yh_token"); showGate(false);
+};
+$("logout-btn").onclick = async () => {
+  try { await api("/api/logout", { method: "POST" }); } catch {}
+  token = ""; me = null; localStorage.removeItem("yh_token"); showGate(false); toast("已退出后台");
+};
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+  for (const name of ["overview", "users", "posts", "comments"])
+    $("tab-" + name).classList.toggle("hidden", name !== t.dataset.tab);
+});
+
+const ACTION_NAMES = { ban_user: "封禁用户", unban_user: "解封用户", adjust_coins: "调整金币",
+  reset_password: "重置密码", delete_user: "删除用户", delete_post: "删除帖子", delete_comment: "删除评论" };
+async function loadOverview() {
+  try {
+    const { stats, logs } = await api("/api/admin/overview");
+    const card = (num, lab, ic, today) => `<div class="stat"><div class="num">${num}</div>
+      <div class="lab">${icon(ic)}${lab}</div>${today != null ? `<div class="today">今日 +${today}</div>` : ""}</div>`;
+    $("stats").innerHTML =
+      card(stats.users, "总用户", "users", stats.users_today) +
+      card(stats.posts, "总帖子", "file-text", stats.posts_today) +
+      card(stats.comments, "总评论", "message-circle") +
+      card(stats.coins_total, "金币总流通", "coins") +
+      card(stats.banned_users, "封禁中", "ban");
+    $("logs").innerHTML = logs.length ? logs.map((l) =>
+      `<div class="log-row"><b>${esc(l.admin_username)}</b> ${esc(ACTION_NAMES[l.action] || l.action)}
+       <span>${esc(l.detail)}</span> <span class="time">${fmtDate(l.created_at)}</span></div>`).join("")
+      : `<div class="empty">还没有管理操作记录</div>`;
+  } catch (e) { toast(e.message); }
+}
+
+let usersById = {};
+async function loadUsers() {
+  const q = $("user-q").value.trim();
+  try {
+    const { users } = await api("/api/admin/users" + (q ? "?q=" + encodeURIComponent(q) : ""));
+    usersById = Object.fromEntries(users.map((u) => [u.id, u]));
+    $("user-list").innerHTML = users.length ? users.map((u) => `
+      <div class="row-item">${avatarHtml(u)}
+        <div class="grow">
+          <div class="name">${esc(u.nickname)}
+            <span class="tag lv">${icon("sparkles")}Lv.${u.level} ${esc(u.title)}</span>
+            <span class="tag coin">${icon("coins")}${u.coins} 金币</span>
+            ${u.role === "admin" ? `<span class="tag admin">${icon("shield")}管理员</span>` : ""}
+            ${u.banned ? `<span class="tag banned">${icon("ban")}已封禁</span>` : ""}
+          </div>
+          <div class="meta">@${esc(u.username)} · 发帖 ${u.post_count} · ${new Date(u.created_at).toLocaleDateString("zh-CN")} 注册</div>
+          <div class="ops">
+            <button class="op" onclick="adjustCoins(${u.id})">${icon("coins")}调金币</button>
+            ${u.role !== "admin" ? (u.banned
+              ? `<button class="op" onclick="setBan(${u.id},false)">${icon("circle-check")}解封</button>`
+              : `<button class="op warn" onclick="setBan(${u.id},true)">${icon("ban")}封禁</button>`) : ""}
+            <button class="op" onclick="resetPw(${u.id})">${icon("key-round")}重置密码</button>
+            ${u.role !== "admin" ? `<button class="op danger" onclick="deleteUser(${u.id})">${icon("trash-2")}删除用户</button>` : ""}
+          </div>
+        </div>
+      </div>`).join("") : `<div class="empty">没找到这个用户</div>`;
+  } catch (e) { toast(e.message); }
+}
+window.adjustCoins = async (id) => { const { nickname, coins } = usersById[id] || {};
+  const input = prompt(`给「${nickname}」调整金币（当前 ${coins}）\n输入正数是加、负数是扣，例如 200 或 -50：`);
+  if (input == null) return;
+  const delta = parseInt(input, 10);
+  if (!Number.isInteger(delta) || delta === 0) return toast("数量不对，填个非零整数");
+  const note = prompt("备注（会记进金币流水）：", "管理员调整") ?? "管理员调整";
+  try {
+    const r = await api(`/api/admin/users/${id}/coins`, { method: "POST", body: { delta, note } });
+    toast(`已调整，「${nickname}」现有 ${r.coins} 金币`); loadUsers(); loadOverview();
+  } catch (e) { toast(e.message); }
+};
+window.setBan = async (id, banned) => { const { nickname } = usersById[id] || {};
+  if (!confirm(banned ? `确定封禁「${nickname}」？封禁后他不能登录，已登录也会被踢下线。` : `确定解封「${nickname}」？`)) return;
+  try {
+    await api(`/api/admin/users/${id}/ban`, { method: "POST", body: { banned } });
+    toast(banned ? `已封禁「${nickname}」` : `已解封「${nickname}」`); loadUsers(); loadOverview();
+  } catch (e) { toast(e.message); }
+};
+window.resetPw = async (id) => { const { nickname } = usersById[id] || {};
+  if (!confirm(`确定重置「${nickname}」的密码？他的旧密码立即失效，已登录设备会被踢下线。`)) return;
+  try {
+    const r = await api(`/api/admin/users/${id}/reset-password`, { method: "POST", body: {} });
+    $("temp-who").textContent = `用户「${nickname}」的临时密码：`;
+    $("temp-pw").textContent = r.temp_password;
+    $("temp-mask").classList.add("show"); loadOverview();
+  } catch (e) { toast(e.message); }
+};
+window.deleteUser = async (id) => { const { nickname } = usersById[id] || {};
+  if (!confirm(`确定删除用户「${nickname}」？他的帖子、评论、金币、装饰会全部删除，不可恢复！`)) return;
+  if (!confirm(`再确认一次：真的删除「${nickname}」？`)) return;
+  try {
+    await api(`/api/admin/users/${id}`, { method: "DELETE" });
+    toast(`已删除用户「${nickname}」`); loadUsers(); loadPosts(); loadComments(); loadOverview();
+  } catch (e) { toast(e.message); }
+};
+$("temp-close").onclick = () => $("temp-mask").classList.remove("show");
+
+async function loadPosts() {
+  const q = $("post-q").value.trim();
+  try {
+    const { posts } = await api("/api/admin/posts" + (q ? "?q=" + encodeURIComponent(q) : ""));
+    $("post-list").innerHTML = posts.length ? posts.map((p) => `
+      <div class="row-item">${avatarHtml(p.author)}
+        <div class="grow">
+          <div class="name">${esc(p.author.nickname)}
+            <span class="tag lv">${icon("sparkles")}Lv.${p.author.level}</span></div>
+          ${p.title ? `<div class="body-text"><b>${esc(p.title)}</b></div>` : ""}
+          <div class="body-text">${esc(p.body) || "（纯图片帖）"}</div>
+          <div class="meta">${fmtDate(p.created_at)} · ${icon("image")} ${p.image_count} 图 ·
+            ${icon("heart")} ${p.like_count} · ${icon("message-circle")} ${p.comment_count} ·
+            ${icon("gift")} 打赏 ${p.tip_total}</div>
+          <div class="ops">
+            <button class="op danger" onclick="deletePost(${p.id})">${icon("trash-2")}删除帖子</button>
+          </div>
+        </div>
+      </div>`).join("") : `<div class="empty">没找到帖子</div>`;
+  } catch (e) { toast(e.message); }
+}
+window.deletePost = async (id) => {
+  if (!confirm("确定删除这篇帖子？图片、评论、点赞会一并删除，不可恢复。")) return;
+  try {
+    await api(`/api/admin/posts/${id}`, { method: "DELETE" });
+    toast("帖子已删除"); loadPosts(); loadComments(); loadOverview();
+  } catch (e) { toast(e.message); }
+};
+
+async function loadComments() {
+  const q = $("comment-q").value.trim();
+  try {
+    const { comments } = await api("/api/admin/comments" + (q ? "?q=" + encodeURIComponent(q) : ""));
+    $("comment-list").innerHTML = comments.length ? comments.map((c) => `
+      <div class="row-item">${avatarHtml(c.author)}
+        <div class="grow">
+          <div class="name">${esc(c.author.nickname)}
+            <span class="tag lv">${icon("sparkles")}Lv.${c.author.level}</span></div>
+          <div class="body-text">${esc(c.body)}</div>
+          <div class="meta">${fmtDate(c.created_at)} · 帖子 #${c.post_id}</div>
+          <div class="ops">
+            <button class="op danger" onclick="deleteComment(${c.id})">${icon("trash-2")}删除评论</button>
+          </div>
+        </div>
+      </div>`).join("") : `<div class="empty">没找到评论</div>`;
+  } catch (e) { toast(e.message); }
+}
+window.deleteComment = async (id) => {
+  if (!confirm("确定删除这条评论？")) return;
+  try {
+    await api(`/api/admin/comments/${id}`, { method: "DELETE" });
+    toast("评论已删除"); loadComments(); loadOverview();
+  } catch (e) { toast(e.message); }
+};
+
+$("user-search-btn").onclick = loadUsers;
+$("post-search-btn").onclick = loadPosts;
+$("comment-search-btn").onclick = loadComments;
+for (const [input, fn] of [["user-q", loadUsers], ["post-q", loadPosts], ["comment-q", loadComments]])
+  $(input).addEventListener("keydown", (e) => { if (e.key === "Enter") fn(); });
+
+checkAuth();
+</script>
+</body>
+</html>

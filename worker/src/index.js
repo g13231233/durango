@@ -109,6 +109,7 @@ function publicUser(u) {
   return { id: u.id, username: u.username, nickname: u.nickname || u.username,
     avatar_style: avatarStyleOf(u), avatar_image_id: u.avatar_image_id || null,
     frame_id: u.frame_id || null, name_fx_id: u.name_fx_id || null, bg_id: u.bg_id || null,
+    role: u.role || "user",
     created_at: u.created_at, ...levelOf(u.xp || 0) };
 }
 // 图片：前端压缩后 base64 上传，存 D1 images 表（R2 需绑卡不用）
@@ -150,7 +151,7 @@ async function currentUser(request, env) {
   if (!auth.startsWith("Bearer ")) return null;
   return await env.DB.prepare(
     `SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
-     WHERE s.token_hash=? AND s.expires_at>?`)
+     WHERE s.token_hash=? AND s.expires_at>? AND COALESCE(u.banned,0)=0`)
     .bind(await sha256Hex(auth.slice(7)), nowIso()).first() || null;
 }
 // 发经验（防刷：每日上限 + 聊天冷却），返回 {gained, leveledUp, user}
@@ -204,6 +205,20 @@ async function grantCoinsDaily(env, user, kind) {
   }
   return gained;
 }
+// 管理员后台
+async function adminLog(env, admin, action, targetType, targetId, detail = "") {
+  await env.DB.prepare(
+    "INSERT INTO admin_logs (admin_id,admin_username,action,target_type,target_id,detail,created_at) VALUES (?,?,?,?,?,?,?)")
+    .bind(admin.id, admin.username, action, targetType, targetId == null ? null : String(targetId),
+      String(detail).slice(0, 300), nowIso()).run();
+}
+function tempPassword() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  const a = new Uint8Array(10); crypto.getRandomValues(a);
+  return "Yh" + [...a].map((b) => chars[b % chars.length]).join("");
+}
+const beijingDayStartIso = () => new Date(beijingDay() + "T00:00:00+08:00").toISOString();
+
 const AUTHOR = `u.id AS author_id, u.username AS author_username, u.nickname AS author_nickname,
   u.avatar_emoji AS author_avatar, u.avatar_image_id AS author_avatar_image,
   u.frame_id AS author_frame, u.name_fx_id AS author_name_fx, u.bg_id AS author_bg, u.xp AS author_xp`;
@@ -252,6 +267,7 @@ export default {
         const candidate = await hashPassword(String(body.password), user ? user.password_salt : "00".repeat(16));
         if (!user || !timingSafeEqual(candidate, user.password_hash))
           return json(request, { error: "用户名或密码不对" }, 401);
+        if (user.banned) return json(request, { error: "账号已被封禁，如有疑问请联系管理员" }, 403);
         return json(request, { token: await createSession(env, user.id),
           user: { ...publicUser(user), coins: user.coins || 0 } });
       }
@@ -336,6 +352,166 @@ export default {
       // 以下需登录
       const me = await currentUser(request, env);
       if (!me) return json(request, { error: "请先登录" }, 401);
+
+
+      // ===== 管理员后台（role=admin 才能调用，普通用户 403） =====
+      if (path.startsWith("/api/admin/")) {
+        if (me.role !== "admin") return json(request, { error: "无权限：仅管理员可访问后台" }, 403);
+
+        if (path === "/api/admin/overview" && method === "GET") {
+          const dayStart = beijingDayStartIso();
+          const stats = await env.DB.prepare(`SELECT
+            (SELECT COUNT(*) FROM users) AS users,
+            (SELECT COUNT(*) FROM users WHERE created_at>=?) AS users_today,
+            (SELECT COUNT(*) FROM users WHERE COALESCE(banned,0)=1) AS banned_users,
+            (SELECT COUNT(*) FROM posts) AS posts,
+            (SELECT COUNT(*) FROM posts WHERE created_at>=?) AS posts_today,
+            (SELECT COUNT(*) FROM comments) AS comments,
+            (SELECT COALESCE(SUM(coins),0) FROM users) AS coins_total`).bind(dayStart, dayStart).first();
+          const logs = (await env.DB.prepare(
+            "SELECT admin_username,action,target_type,target_id,detail,created_at FROM admin_logs ORDER BY id DESC LIMIT 20").all()).results;
+          return json(request, { stats, logs });
+        }
+
+        if (path === "/api/admin/users" && method === "GET") {
+          const q = "%" + String(url.searchParams.get("q") || "").trim() + "%";
+          const rows = (await env.DB.prepare(
+            `SELECT id,username,nickname,avatar_emoji,avatar_image_id,frame_id,name_fx_id,bg_id,
+                    xp,coins,role,COALESCE(banned,0) AS banned,created_at,
+                    (SELECT COUNT(*) FROM posts p WHERE p.user_id=users.id) AS post_count
+             FROM users WHERE username LIKE ? OR nickname LIKE ?
+             ORDER BY id ASC LIMIT 100`).bind(q, q).all()).results;
+          return json(request, { users: rows.map((u) => ({ ...publicUser(u), coins: u.coins || 0,
+            banned: !!u.banned, post_count: u.post_count })) });
+        }
+
+        const adminUserMatch = path.match(/^\/api\/admin\/users\/(\d+)(\/(ban|coins|reset-password))?$/);
+        if (adminUserMatch) {
+          const target = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(adminUserMatch[1]).first();
+          if (!target) return json(request, { error: "用户不存在" }, 404);
+          const action = adminUserMatch[3];
+
+          if (action === "ban" && method === "POST") {
+            const body = await readJson(request) || {};
+            const banned = body.banned ? 1 : 0;
+            if (target.id === me.id) return json(request, { error: "不能封禁自己" }, 400);
+            if (target.role === "admin") return json(request, { error: "不能封禁管理员账号" }, 400);
+            await env.DB.prepare("UPDATE users SET banned=? WHERE id=?").bind(banned, target.id).run();
+            if (banned) await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(target.id).run();
+            await adminLog(env, me, banned ? "ban_user" : "unban_user", "user", target.id,
+              `${target.username}（${target.nickname || ""}）`);
+            return json(request, { ok: true, banned: !!banned });
+          }
+
+          if (action === "coins" && method === "POST") {
+            const body = await readJson(request) || {};
+            const delta = parseInt(body.delta, 10);
+            if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 100000)
+              return json(request, { error: "调整数量需为非零整数（±100000 内）" }, 400);
+            if ((target.coins || 0) + delta < 0)
+              return json(request, { error: `金币不够扣，该用户只有 ${target.coins || 0}` }, 400);
+            const note = String(body.note || "管理员调整").slice(0, 60);
+            await addCoins(env, target.id, delta, "admin_adjust", note);
+            await adminLog(env, me, "adjust_coins", "user", target.id,
+              `${target.username} ${delta > 0 ? "+" : ""}${delta} 金币（${note}）`);
+            return json(request, { ok: true, coins: (target.coins || 0) + delta });
+          }
+
+          if (action === "reset-password" && method === "POST") {
+            if (target.role === "admin" && target.id !== me.id)
+              return json(request, { error: "不能重置其他管理员的密码" }, 400);
+            const temp = tempPassword();
+            const salt = randomHex(16);
+            await env.DB.prepare("UPDATE users SET password_salt=?, password_hash=? WHERE id=?")
+              .bind(salt, await hashPassword(temp, salt), target.id).run();
+            await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(target.id).run();
+            await adminLog(env, me, "reset_password", "user", target.id, target.username);
+            return json(request, { ok: true, temp_password: temp });
+          }
+
+          if (!action && method === "DELETE") {
+            if (target.id === me.id) return json(request, { error: "不能删除自己" }, 400);
+            if (target.role === "admin") return json(request, { error: "不能删除管理员账号" }, 400);
+            await env.DB.batch([
+              env.DB.prepare("DELETE FROM images WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(target.id, target.id),
+              env.DB.prepare("DELETE FROM comments WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(target.id, target.id),
+              env.DB.prepare("DELETE FROM likes WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(target.id, target.id),
+              env.DB.prepare("DELETE FROM tips WHERE from_user_id=? OR to_user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(target.id, target.id, target.id),
+              env.DB.prepare("DELETE FROM like_rewards WHERE liker_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)").bind(target.id, target.id),
+              env.DB.prepare("DELETE FROM chat_messages WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM coin_ledger WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM coin_daily WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM checkins WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM user_items WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM xp_daily WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM posts WHERE user_id=?").bind(target.id),
+              env.DB.prepare("DELETE FROM users WHERE id=?").bind(target.id),
+            ]);
+            await adminLog(env, me, "delete_user", "user", target.id,
+              `${target.username}（${target.nickname || ""}）连带帖子评论已删`);
+            return json(request, { ok: true });
+          }
+          return json(request, { error: "接口不存在" }, 404);
+        }
+
+        if (path === "/api/admin/posts" && method === "GET") {
+          const q = "%" + String(url.searchParams.get("q") || "").trim() + "%";
+          const rows = (await env.DB.prepare(
+            `SELECT p.id,p.title,p.body,p.created_at, ${AUTHOR},
+               (SELECT COUNT(*) FROM images i WHERE i.post_id=p.id) AS image_count,
+               (SELECT COUNT(*) FROM comments c WHERE c.post_id=p.id) AS comment_count,
+               (SELECT COUNT(*) FROM likes l WHERE l.post_id=p.id) AS like_count,
+               (SELECT COALESCE(SUM(amount),0) FROM tips t WHERE t.post_id=p.id) AS tip_total
+             FROM posts p JOIN users u ON u.id=p.user_id
+             WHERE p.body LIKE ? OR p.title LIKE ? OR u.username LIKE ? OR u.nickname LIKE ?
+             ORDER BY p.id DESC LIMIT 100`).bind(q, q, q, q).all()).results;
+          return json(request, { posts: rows.map(withAuthor) });
+        }
+
+        const adminPostMatch = path.match(/^\/api\/admin\/posts\/(\d+)$/);
+        if (adminPostMatch && method === "DELETE") {
+          const post = await env.DB.prepare(
+            "SELECT p.id,p.body,u.username FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=?")
+            .bind(adminPostMatch[1]).first();
+          if (!post) return json(request, { error: "帖子不存在" }, 404);
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM images WHERE post_id=?").bind(post.id),
+            env.DB.prepare("DELETE FROM comments WHERE post_id=?").bind(post.id),
+            env.DB.prepare("DELETE FROM likes WHERE post_id=?").bind(post.id),
+            env.DB.prepare("DELETE FROM tips WHERE post_id=?").bind(post.id),
+            env.DB.prepare("DELETE FROM like_rewards WHERE post_id=?").bind(post.id),
+            env.DB.prepare("DELETE FROM posts WHERE id=?").bind(post.id),
+          ]);
+          await adminLog(env, me, "delete_post", "post", post.id,
+            `作者 ${post.username}：${String(post.body || "").slice(0, 60)}`);
+          return json(request, { ok: true });
+        }
+
+        if (path === "/api/admin/comments" && method === "GET") {
+          const q = "%" + String(url.searchParams.get("q") || "").trim() + "%";
+          const rows = (await env.DB.prepare(
+            `SELECT c.id,c.post_id,c.body,c.created_at, ${AUTHOR}
+             FROM comments c JOIN users u ON u.id=c.user_id
+             WHERE c.body LIKE ? OR u.username LIKE ? OR u.nickname LIKE ?
+             ORDER BY c.id DESC LIMIT 100`).bind(q, q, q).all()).results;
+          return json(request, { comments: rows.map(withAuthor) });
+        }
+
+        const adminCommentMatch = path.match(/^\/api\/admin\/comments\/(\d+)$/);
+        if (adminCommentMatch && method === "DELETE") {
+          const c = await env.DB.prepare(
+            "SELECT c.id,c.body,u.username FROM comments c JOIN users u ON u.id=c.user_id WHERE c.id=?")
+            .bind(adminCommentMatch[1]).first();
+          if (!c) return json(request, { error: "评论不存在" }, 404);
+          await env.DB.prepare("DELETE FROM comments WHERE id=?").bind(c.id).run();
+          await adminLog(env, me, "delete_comment", "comment", c.id,
+            `作者 ${c.username}：${String(c.body || "").slice(0, 60)}`);
+          return json(request, { ok: true });
+        }
+
+        return json(request, { error: "接口不存在" }, 404);
+      }
 
       if (path === "/api/me" && method === "GET")
         return json(request, { user: { ...publicUser(me), coins: me.coins || 0 } });

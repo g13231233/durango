@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_image_id INTEGER,
   coins INTEGER NOT NULL DEFAULT 0,
   frame_id TEXT, name_fx_id TEXT, bg_id TEXT,
+  role TEXT NOT NULL DEFAULT 'user', banned INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -102,3 +103,14 @@ CREATE TABLE IF NOT EXISTS like_rewards (
 );
 CREATE INDEX IF NOT EXISTS idx_ledger_user ON coin_ledger(user_id, id DESC);
 CREATE INDEX IF NOT EXISTS idx_tips_post ON tips(post_id);
+-- 2026-12-19 管理员后台（只加表/加列）
+-- 线上迁移：ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user';
+--           ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0;
+--           UPDATE users SET role='admin' WHERE username IN ('Admin','g13231233');
+CREATE TABLE IF NOT EXISTS admin_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  admin_id INTEGER NOT NULL, admin_username TEXT NOT NULL,
+  action TEXT NOT NULL, target_type TEXT NOT NULL, target_id TEXT,
+  detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_admin_logs_id ON admin_logs(id DESC);
