@@ -176,6 +176,16 @@ nav.tabbar button svg{width:22px;height:22px}
 nav.tabbar button.on{color:var(--accent)}
 nav.tabbar button.on svg{stroke-width:2.2}
 
+/* 应用（留空，待接入站长开发的网页） */
+.apps-empty{margin-top:18vh}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-top:22px}
+.app-item{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;
+  font-weight:600;color:var(--ink2);padding:10px 2px;border-radius:16px;transition:background .15s}
+.app-item:active{background:var(--line2)}
+.app-item .app-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);color:var(--accent)}
+.app-item .app-ic svg{width:24px;height:24px}
+
 /* 我的 */
 .profile-card{background:linear-gradient(145deg,#211d17,#171410 62%);color:#f7f2e9;border:none;
   padding:24px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
@@ -479,6 +489,10 @@ nav.tabbar button.on svg{stroke-width:2.2}
     </div>
   </section>
 
+  <section id="view-apps" class="hidden">
+    <div id="apps-area"></div>
+  </section>
+
   <section id="view-me" class="hidden">
     <div id="me-area"></div>
     <div id="me-menu"></div>
@@ -519,7 +533,8 @@ nav.tabbar button.on svg{stroke-width:2.2}
 </main>
 
 <nav class="tabbar"><div class="inner">
-  <button data-view="feed" class="on"><span data-icon="layout-grid"></span>广场</button>
+  <button data-view="feed" class="on"><span data-icon="house"></span>广场</button>
+  <button data-view="apps"><span data-icon="layout-grid"></span>应用</button>
   <button data-view="me"><span data-icon="circle-user-round"></span>我的</button>
 </div></nav>
 
@@ -565,6 +580,7 @@ nav.tabbar button.on svg{stroke-width:2.2}
 const ICONS = {
   "flame": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
   "layout-grid": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  "house": '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>',
   "circle-user-round": '<path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>',
   "heart": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
@@ -711,12 +727,26 @@ function compressImage(file, { maxSide = 1280, square = false, quality = 0.8 } =
 function renderHeadMe() { /* 顶栏只留居中站名，头像/等级/金币在个人中心看 */ }
 const ME_SUBVIEWS = ["me-posts", "me-checkin", "me-help", "me-shop", "me-badges", "me-rank", "settings"];
 let shopMode = "shop"; // shop=商城 bag=我的装饰
+/* 应用：留空，待站长指令再接入他开发的网页。
+   以后添加应用只需往 APPS 里加一项：{ name: "应用名", icon: "lucide图标名", url: "https://…" } */
+const APPS = [];
+function renderApps() {
+  $("apps-area").innerHTML = APPS.length
+    ? `<div class="section-title">${icon("layout-grid")}应用</div>
+       <div class="app-grid">${APPS.map((a) => `
+         <a class="app-item" href="${esc(a.url)}">
+           <span class="app-ic">${icon(a.icon || "layout-grid")}</span>${esc(a.name)}
+         </a>`).join("")}</div>`
+    : `<div class="empty apps-empty"><div class="ic-wrap">${icon("layout-grid")}</div>
+       <b>暂无应用</b><br>敬请期待</div>`;
+}
 function switchView(v) {
   currentView = v;
-  for (const name of ["feed", "me", "post", ...ME_SUBVIEWS])
+  for (const name of ["feed", "apps", "me", "post", ...ME_SUBVIEWS])
     $("view-" + name).classList.toggle("hidden", name !== v);
   document.querySelectorAll("nav.tabbar button").forEach((b) =>
     b.classList.toggle("on", b.dataset.view === v || (v === "post" && b.dataset.view === "feed") || (ME_SUBVIEWS.includes(v) && b.dataset.view === "me")));
+  if (v === "apps") renderApps();
   if (v === "me") { renderMe(); loadMeSummary(); }
   if (v === "me-posts") loadMyPosts();
   if (v === "me-checkin") loadCheckin();

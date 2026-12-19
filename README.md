@@ -8,7 +8,7 @@ GitHub 存代码，Cloudflare 全托管：Pages 前端 + Worker 后端 + D1 数�
 域名解析在阿里云：`chat` CNAME → `yehuo-square.pages.dev`，只此一条。
 
 ## 结构
-- `frontend/index.html`：单页应用；`frontend/admin.html`：管理后台页（/admin）（广场 / 我的；「我的」为资料卡+功能按钮列表，各功能独立子页：我的帖子/每日签到/装饰商城/徽章墙/排行榜/帮助/设置）
+- `frontend/index.html`：单页应用；`frontend/admin.html`：管理后台页（/admin）（底部三栏：广场 / 应用 / 我的；「应用」页留空，待关总指令再接入他开发的网页，添加方式见 index.html 里 `APPS` 数组注释；「我的」为资料卡+功能按钮列表，各功能独立子页：我的帖子/每日签到/装饰商城/徽章墙/排行榜/帮助/设置）
 - `frontend/_worker.js` + `_routes.json`：同域 API 代理
 - `worker/src/index.js`：后端接口（认证、帖子、评论、聊天、图片、金币、商城、打赏）
 - `worker/schema.sql`：D1 建表 + 历次迁移说明（只加表/加列，不删数据）
