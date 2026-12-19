@@ -175,5 +175,18 @@ check("管理员删用户", delUser.status === 200 && goneLogin.status === 401);
 const ov2 = await call("GET", "/api/admin/overview", null, atk);
 check("管理日志记录", ov2.data.logs.length >= 5 && ov2.data.logs.some(l => l.action === "delete_user"));
 
+// 在线人数心跳
+const pres1 = await call("POST", "/api/presence", { visitor_id: "guest-aaaa1111" });
+check("游客心跳在线=1", pres1.status === 200 && pres1.data.online === 1);
+const pres2 = await call("POST", "/api/presence", { visitor_id: "guest-bbbb2222" });
+check("第二个游客在线=2", pres2.data.online === 2);
+const pres3 = await call("POST", "/api/presence", { visitor_id: "guest-aaaa1111" }, atk);
+check("登录后同浏览器不重复计数", pres3.data.online === 2);
+const presBad = await call("POST", "/api/presence", { visitor_id: "x" });
+check("坏 visitor_id 拒绝", presBad.status === 400);
+db.prepare("UPDATE presence SET last_seen=? WHERE visitor_key='g:guest-bbbb2222'").run(Date.now() - 180000);
+const pres4 = await call("POST", "/api/presence", { visitor_id: "guest-aaaa1111" }, atk);
+check("3分钟没心跳自动掉线", pres4.data.online === 1);
+
 console.log(`\n${pass} 过 / ${fail} 败`);
 process.exit(fail ? 1 : 0);

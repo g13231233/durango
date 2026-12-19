@@ -162,6 +162,13 @@ header{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.82);
 .empty b{color:var(--ink2);font-size:15.5px}
 .section-title{font-size:16.5px;font-weight:800;margin:26px 2px 2px;display:flex;align-items:center;gap:8px;letter-spacing:.02em}
 .section-title svg{width:18px;height:18px;color:var(--accent)}
+.online-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:4px 11px 4px 9px;box-shadow:var(--shadow);letter-spacing:.02em;white-space:nowrap}
+.online-pill b{color:var(--ink);font-weight:800}
+.online-dot{width:7px;height:7px;border-radius:50%;background:#22a06b;flex:none;
+  box-shadow:0 0 0 0 rgba(34,160,107,.45);animation:online-pulse 2.2s ease-out infinite}
+@keyframes online-pulse{0%{box-shadow:0 0 0 0 rgba(34,160,107,.45)}70%{box-shadow:0 0 0 6px rgba(34,160,107,0)}100%{box-shadow:0 0 0 0 rgba(34,160,107,0)}}
 .section-sub{color:var(--muted);font-size:13px;margin:5px 2px 0}
 .load-more{display:flex;margin:16px auto}
 
@@ -471,7 +478,7 @@ nav.tabbar button.on svg{stroke-width:2.2}
         <button class="btn btn-primary" id="post-submit"><span data-icon="send"></span>发布</button>
       </div>
     </div>
-    <div class="section-title"><span data-icon="sparkles"></span>最新帖子</div>
+    <div class="section-title"><span data-icon="sparkles"></span>最新帖子<span style="flex:1"></span><span class="online-pill" id="online-pill" title="最近 2 分钟活跃"><span class="online-dot"></span><b id="online-count">1</b> 人在线</span></div>
     <div id="post-list"></div>
     <button class="btn btn-ghost load-more hidden" id="load-more">加载更多</button>
   </section>
@@ -1060,7 +1067,7 @@ function renderSettings() {
   $("logout-btn").addEventListener("click", async () => {
     try { await api("/api/logout", { method: "POST" }); } catch {}
     token = ""; me = null; localStorage.removeItem("yh_token");
-    renderHeadMe(); switchView("feed"); loadFeed(true); toast("已退出，下次见");
+    renderHeadMe(); switchView("feed"); loadFeed(true); heartbeat(); toast("已退出，下次见");
   });
 }
 $("settings-back").addEventListener("click", () => switchView("me"));
@@ -1282,7 +1289,7 @@ $("auth-submit").addEventListener("click", async () => {
     const r = await api("/api/" + authMode, { method: "POST", body: { username, password } });
     token = r.token; me = r.user; localStorage.setItem("yh_token", token);
     $("auth-overlay").classList.remove("show");
-    renderHeadMe(); loadFeed(true);
+    renderHeadMe(); loadFeed(true); heartbeat();
     toast(authMode === "register" ? `欢迎来到夜火广场，${me.nickname}` : `回来啦，${me.nickname}`);
     if (currentView === "me") { renderMe(); loadMeSummary(); }
   } catch (e) { toast(e.message); }
@@ -1290,8 +1297,26 @@ $("auth-submit").addEventListener("click", async () => {
 });
 $("auth-password").addEventListener("keydown", (e) => { if (e.key === "Enter") $("auth-submit").click(); });
 
+/* 在线人数：每 30 秒心跳，游客按匿名 id、登录按账号；切后台暂停，回来立刻上报 */
+let visitorId = localStorage.getItem("yh_visitor") || "";
+if (!/^[A-Za-z0-9_-]{8,64}$/.test(visitorId)) {
+  visitorId = "v" + [...crypto.getRandomValues(new Uint8Array(12))]
+    .map((b) => b.toString(36).padStart(2, "0")).join("");
+  localStorage.setItem("yh_visitor", visitorId);
+}
+async function heartbeat() {
+  if (document.hidden) return;
+  try {
+    const r = await api("/api/presence", { method: "POST", body: { visitor_id: visitorId } });
+    if (r && r.online) $("online-count").textContent = r.online;
+  } catch {}
+}
+setInterval(heartbeat, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) heartbeat(); });
+
 (async () => {
   renderHeadMe();
+  heartbeat();
   $("post-list").innerHTML = skeleton(3);
   if (token) {
     try { me = (await api("/api/me")).user; renderHeadMe(); }

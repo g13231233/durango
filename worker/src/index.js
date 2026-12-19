@@ -240,6 +240,28 @@ export default {
       if (path === "/api/health" && method === "GET")
         return json(request, { ok: true, name: "夜火广场", levels: LEVELS, xpRules: XP_RULES, coinRules: COIN_RULES });
 
+      // 在线人数心跳（公开，游客也算）：前端每 30 秒上报，统计最近 2 分钟活跃
+      if (path === "/api/presence" && method === "POST") {
+        const body = await readJson(request) || {};
+        const visitorId = String(body.visitor_id || "");
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(visitorId))
+          return json(request, { error: "visitor_id 不对" }, 400);
+        const meNow = await currentUser(request, env);
+        const key = meNow ? `u:${meNow.id}` : `g:${visitorId}`;
+        const nowMs = Date.now();
+        await env.DB.prepare(
+          `INSERT INTO presence (visitor_key,user_id,last_seen) VALUES (?,?,?)
+           ON CONFLICT(visitor_key) DO UPDATE SET user_id=excluded.user_id, last_seen=excluded.last_seen`)
+          .bind(key, meNow ? meNow.id : null, nowMs).run();
+        // 登录后清掉同一浏览器的游客记录，避免一人算两个
+        if (meNow) await env.DB.prepare("DELETE FROM presence WHERE visitor_key=?").bind(`g:${visitorId}`).run();
+        // 顺手清理 10 分钟前的过期记录，表不会无限涨
+        await env.DB.prepare("DELETE FROM presence WHERE last_seen<?").bind(nowMs - 600000).run();
+        const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM presence WHERE last_seen>=?")
+          .bind(nowMs - 120000).first();
+        return json(request, { online: Math.max(1, row ? row.n : 1) });
+      }
+
       if (path === "/api/register" && method === "POST") {
         const body = await readJson(request);
         const err = validCredentials(body); if (err) return json(request, { error: err }, 400);
