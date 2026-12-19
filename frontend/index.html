@@ -31,7 +31,9 @@ svg.ic{width:20px;height:20px;flex:none;stroke-width:1.9}
 header{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.82);
   backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
   border-bottom:1px solid var(--line2)}
-.head{display:flex;align-items:center;gap:11px;padding:13px 0 12px}
+.head{position:relative;display:flex;align-items:center;justify-content:center;padding:15px 0 14px;min-height:58px}
+.head-title{text-align:center}
+#head-me{position:absolute;right:0;display:flex;align-items:center}
 .logo{width:38px;height:38px;border-radius:11px;background:var(--ink);color:#ff8a5c;
   display:grid;place-items:center;box-shadow:var(--shadow)}
 .logo svg{width:21px;height:21px}
@@ -400,22 +402,18 @@ nav.tabbar button.on svg{stroke-width:2.2}
 </head>
 <body>
 <header><div class="wrap head">
-  <div class="logo" data-icon="flame"></div>
-  <div><h1>夜火广场</h1><div class="sub">YEHUO SQUARE</div></div>
-  <div class="spacer"></div>
-  <div id="head-me"></div>
+  <div class="head-title"><h1>夜火广场</h1></div>
 </div></header>
 
 <main class="wrap">
   <section id="view-feed">
     <div class="card composer" id="composer">
-      <input id="post-title" class="field" maxlength="60" placeholder="标题（可不填）" style="margin-bottom:8px">
       <textarea id="post-body" rows="3" maxlength="2000" placeholder="今天想聊点什么？"></textarea>
       <div class="pick-grid" id="pick-grid"></div>
       <input type="file" id="post-file" accept="image/*" multiple class="hidden">
       <div class="row">
         <button class="tool-btn" id="add-img-btn" type="button"><span data-icon="image-plus"></span>图片</button>
-        <span class="hint" id="composer-hint"></span>
+        <span style="flex:1"></span>
         <button class="btn btn-primary" id="post-submit"><span data-icon="send"></span>发布</button>
       </div>
     </div>
@@ -651,17 +649,7 @@ function compressImage(file, { maxSide = 1280, square = false, quality = 0.8 } =
 }
 
 /* 顶栏与导航 */
-function renderHeadMe() {
-  $("head-me").innerHTML = me
-    ? `<button class="me-chip" onclick="switchView('me')">${avatarHtml(me, "ava")}Lv.${me.level}</button>
-       <button class="coin-chip" style="margin-left:8px" onclick="switchView('me')">${icon("coins")}${me.coins ?? 0}</button>`
-    : `<button class="btn btn-primary" style="padding:8px 18px" onclick="document.getElementById('auth-overlay').classList.add('show')">登录</button>`;
-  const chipAva = $("head-me").querySelector(".ava");
-  if (chipAva) { chipAva.style.width = "28px"; chipAva.style.height = "28px"; chipAva.style.fontSize = "12px"; }
-  $("composer-hint").innerHTML = me
-    ? `${icon("sparkles")}发帖 +10 经验 · 最多 ${MAX_IMGS} 张图`
-    : `${icon("sparkles")}登录后就能发帖涨经验`;
-}
+function renderHeadMe() { /* 顶栏只留居中站名，头像/等级/金币在个人中心看 */ }
 function switchView(v) {
   currentView = v;
   for (const name of ["feed", "chat", "me", "post", "settings"])
@@ -741,7 +729,7 @@ $("post-file").addEventListener("change", async (e) => {
 });
 $("post-submit").addEventListener("click", async () => {
   if (!requireLogin()) return;
-  const title = $("post-title").value.trim(), body = $("post-body").value.trim();
+  const title = "", body = $("post-body").value.trim();
   if (!body && !picked.length) return toast("写点内容或加张图片再发");
   const btn = $("post-submit"); btn.disabled = true;
   const oldHtml = btn.innerHTML;
@@ -753,7 +741,7 @@ $("post-submit").addEventListener("click", async () => {
     }
     btn.innerHTML = `${icon("loader", "ic spin")}发布中`;
     const r = await api("/api/posts", { method: "POST", body: { title, body, image_ids: imageIds } });
-    $("post-title").value = ""; $("post-body").value = ""; picked = []; renderPicks();
+    $("post-body").value = ""; picked = []; renderPicks();
     handleXp(r); loadFeed(true);
   } catch (e) { toast(e.message); }
   btn.innerHTML = oldHtml; btn.disabled = false;
