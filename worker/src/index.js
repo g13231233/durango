@@ -744,7 +744,12 @@ export default {
           .bind(me.id, item.id, nowIso()).run();
         await addCoins(env, me.id, -item.price, "buy", `购买「${item.name}」`);
         me.coins -= item.price;
-        return json(request, { ok: true, coins: me.coins, item });
+        // 购买即自动装备，买完立刻全站显示，不用再点一次装备
+        const col = { frame: "frame_id", name: "name_fx_id", bg: "bg_id" }[item.cat];
+        await env.DB.prepare(`UPDATE users SET ${col}=? WHERE id=?`).bind(item.id, me.id).run();
+        me[col] = item.id;
+        return json(request, { ok: true, coins: me.coins, item, equipped: true,
+          user: { ...publicUser(me), coins: me.coins } });
       }
 
       if (path === "/api/shop/equip" && method === "POST") {

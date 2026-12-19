@@ -746,6 +746,7 @@ function switchView(v) {
     $("view-" + name).classList.toggle("hidden", name !== v);
   document.querySelectorAll("nav.tabbar button").forEach((b) =>
     b.classList.toggle("on", b.dataset.view === v || (v === "post" && b.dataset.view === "feed") || (ME_SUBVIEWS.includes(v) && b.dataset.view === "me")));
+  if (v === "feed") loadFeed(true);
   if (v === "apps") renderApps();
   if (v === "me") { renderMe(); loadMeSummary(); }
   if (v === "me-posts") loadMyPosts();
@@ -1073,7 +1074,7 @@ function renderHelp() {
     ["金币怎么赚？", "发帖 <b>+20</b>（每日上限 100）、评论 <b>+5</b>（每日上限 50）、帖子被点赞作者 <b>+1</b>（每日上限 50，同一人同一帖只给首次）、每日签到 <b>+30 起</b>。新用户注册送 <b>100</b> 启动金币。金币余额在「我的」顶部资料卡看，流水在每日签到页下方。"],
     ["签到和连签怎么算？", "在「我的 → 每日签到」点签到。连签奖励每天递增：<b>+30、+40、+50、+60、+70、第 6 天起 +80 封顶</b>。断签一天，连签从头算、奖励回到 +30。签到页有本月日历，打勾的是签过的日子。"],
     ["打赏怎么玩？", "在帖子下方点「打赏」，选 10 / 50 / 100 或自定义金额，金币直接转到作者账户，帖子会显示打赏总额和人数。不能给自己打赏，余额不够会提示先去赚币。"],
-    ["装饰商城怎么买、怎么装备？", "「我的 → 装饰商城」分头像框、名字特效、资料背景三类，卡片上有预览和价格，金币够点购买即可。买后到「我的 → 我的装饰」点装备，全站生效（帖子、评论、排行榜、个人卡片）；已装备的再点一次可卸下。已拥有的不能重复购买。"],
+    ["装饰商城怎么买、怎么装备？", "「我的 → 装饰商城」分头像框、名字特效、资料背景三类，卡片上有预览和价格，金币够点购买即可。购买后自动装备，全站生效（帖子、评论、排行榜、个人卡片）；想换已拥有的装饰，到「我的 → 装饰商城 → 我的装饰」页签点装备，已装备的再点一次可卸下。已拥有的不能重复购买。"],
     ["等级和经验怎么升？", "发帖 <b>+10</b> 经验（每日上限 50）、评论 <b>+5</b>（每日上限 50）。共 Lv.1–Lv.10，称号从「新来的」一路到「传奇夜行者」，升级有弹窗提示。经验进度在「我的」资料卡，排名在「我的 → 排行榜」。"],
     ["发帖带图有什么限制？", "每帖最多 <b>6 张图</b>，可以只发图片不写字。图片会自动压缩，长边压到 1280 左右，太大的图会提示换一张。点帖子里的图可以看大图。删自己的帖子时，评论、点赞和图片会一起删。"],
     ["头像怎么换？", "「我的 → 设置」里上传照片头像，自动裁成方形；也可以删掉照片，恢复昵称首字色块头像，色块有 8 种颜色可选。"],
@@ -1179,7 +1180,7 @@ function renderShop() {
   const items = shopData.items.filter((i) => i.cat === shopTab && (!bag || shopData.owned.includes(i.id)));
   $("shop-area").innerHTML = `
     <div class="section-title">${icon(bag ? "backpack" : "shopping-bag")}${bag ? "我的装饰" : "装饰商城"}</div>
-    <p class="section-sub">${bag ? "已拥有的装饰，装备后全站生效" : "金币购买，装备后全站生效"} · 余额 ${shopData.coins} 金币</p>
+    <p class="section-sub">${bag ? "已拥有的装饰，装备后全站生效" : "金币购买，购买即自动装备、全站生效"} · 余额 ${shopData.coins} 金币</p>
     <div class="shop-tabs">
       <button class="${!bag ? "on" : ""}" onclick="shopMode='shop';renderShop()">${icon("shopping-bag")}商城</button>
       <button class="${bag ? "on" : ""}" onclick="shopMode='bag';renderShop()">${icon("backpack")}我的装饰（${shopData.owned.length}）</button>
@@ -1203,7 +1204,7 @@ function renderShop() {
 async function buyItem(id) {
   try {
     const r = await api("/api/shop/buy", { method: "POST", body: { item_id: id } });
-    me.coins = r.coins; toast(`买好「${r.item.name}」，点装备穿上`);
+    me = { ...r.user, coins: r.coins }; toast(`买好「${r.item.name}」，已自动装备，全站生效`);
     renderHeadMe(); loadShop();
   } catch (e) { toast(e.message); }
 }
