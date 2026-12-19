@@ -1,43 +1,55 @@
-# 夜火广场 🔥
+# 夜火广场 · 聊天升级小社区
 
-关总的社交小站：发帖、评论、公共聊天室，聊天涨经验升级。2026-12-19 上线。
+正式地址：https://chat.daoyidle.com（备用 https://yehuo-square.pages.dev）
 
-- 正式地址：https://chat.daoyidle.com （Cloudflare Pages，`frontend/index.html` 单页应用，原生 JS）
-- 备用地址：https://yehuo-square.pages.dev
-- 后端：Cloudflare Worker + D1（`worker/`）；浏览器只访问本站域名，`/api/*` 由 `frontend/_worker.js`（Pages 高级模式）同域代理转发到后端 Worker，国内直连不用挂 VPN
-- GitHub 本仓库只存代码
+GitHub 存代码，Cloudflare 全托管：Pages 前端 + Worker 后端 + D1 数据库。
+浏览器只访问本站域名，`/api/*` 由 Pages 的 `_worker.js` 在 Cloudflare 内部
+转发到后端 Worker（国内直连 workers.dev 连不上，所以走同域代理）。
+域名解析在阿里云：`chat` CNAME → `yehuo-square.pages.dev`，只此一条。
+
+## 结构
+- `frontend/index.html`：单页应用（广场 / 聊天室 / 我的）
+- `frontend/_worker.js` + `_routes.json`：同域 API 代理
+- `worker/src/index.js`：后端接口（认证、帖子、评论、聊天、图片、金币、商城、打赏）
+- `worker/schema.sql`：D1 建表 + 历次迁移说明（只加表/加列，不删数据）
+- `test.mjs`：本地测试（node:sqlite 模拟 D1，`node test.mjs`）
 
 ## 功能
-注册/登录/退出、发帖（标题可选）+帖子流加载更多、帖子评论、公共聊天室（4 秒轮询）、
-点赞（可取消、防重复）、个人中心（改昵称/emoji 头像、我的帖子）、等级排行榜。
+- 注册/登录/退出：PBKDF2-SHA256 加盐哈希，token 只存 SHA-256，30 天过期
+- 发帖（可带图片，最多 6 张）、评论、公共聊天室、点赞、等级排行榜
+- 等级 Lv.1–Lv.10：发帖 +10、评论 +5、聊天 +2 经验（均有每日上限/冷却防刷）
+- 照片头像：上传自动方形裁剪压缩到约 256×256；没照片时显示昵称首字色块头像（8 种配色可选），可更换/删除恢复默认
+- 徽章：首帖、广场常客、签到达人、打赏大户、人气之星、装饰收藏家、等级徽章
 
-## 等级规则
-| 等级 | 累计经验 | 称号 |
+## 图片
+- 发帖选图/拍照，发布前预览、可删除；前端压缩（长边 1280、JPEG 0.8，单张约 300KB 内）
+- 存 D1 `images` 表（R2 需绑卡，不用），`GET /api/images/:id` 输出并带一年 immutable 缓存
+- 后端校验类型（JPG/PNG/WebP 魔数）与大小，登录才能上传，每日上限 60 张；删帖连图片一起删
+
+## 金币经济（与经验并行）
+| 行为 | 金币 | 上限 |
 |---|---|---|
-| Lv.1 | 0 | 新来的 |
-| Lv.2 | 20 | 冒泡选手 |
-| Lv.3 | 50 | 话痨预备役 |
-| Lv.4 | 100 | 夜猫子 |
-| Lv.5 | 180 | 气氛组 |
-| Lv.6 | 300 | 老熟人 |
-| Lv.7 | 500 | 话题制造机 |
-| Lv.8 | 800 | 广场红人 |
-| Lv.9 | 1200 | 夜火达人 |
-| Lv.10 | 1800 | 传奇夜行者 |
+| 新用户启动金币（老用户已补发） | +100 | 一次 |
+| 发帖 | +20/帖 | 每日 100 |
+| 评论 | +5/条 | 每日 50 |
+| 聊天 | +2/条 | 每日 40（30 秒冷却） |
+| 帖子被点赞（作者得） | +1/赞 | 每日 50，同一人同帖只首次给 |
+| 每日签到 | +30 起，连签每天 +10 | 封顶 +80/天 |
+| 打赏 | 10/50/100/自定义 | 不能给自己打赏，余额不足拒绝 |
 
-经验：发帖 +10（每日上限 50）、评论 +5（每日上限 50）、聊天 +2（30 秒冷却、每日上限 40）。
-防刷另有发言间隔：发帖 10 秒、评论 3 秒、聊天 2 秒。
+金币流水账本 `coin_ledger` 全记录，个人中心可查余额与流水。
 
-## 安全
-密码 PBKDF2-SHA256 加盐哈希（10 万轮）；登录 token 随机 32 字节、库里只存 SHA-256、30 天过期；
-CORS 只允许本站域名。
+## 装饰商城（Steam 点数商店式，CSS/SVG 动画实现）
+头像框（动画）：极简银环 200、鎏金流光 800、霓虹脉冲 1000、夜火烈焰 1500、电光疾走 2000、星空璀璨 3000
+名字特效：珊瑚橙名 200、鎏金名 800、冰蓝名 800、霓虹发光名 1200、流光溢彩名 2000
+资料背景：碳黑纹理 500、暮色渐变 800、极光流动 1800、深空星野 2200、夜火熔岩 3000
 
-## 部署
-- 后端：`worker/schema.sql` 建表（D1 `yehuo-square-db`），Worker 名 `yehuo-square-api`，绑定 D1 为 `DB`。
-  有 wrangler 时在 `worker/` 下 `wrangler deploy`。
-- 前端：把 `frontend/`（index.html + _worker.js + _routes.json）部署到 Cloudflare Pages 项目 `yehuo-square`（Direct Upload，部署表单需带 `_worker.bundle` 与 `_routes.json`）。
-- 域名绑定：阿里云只加一条 CNAME——主机记录 `chat`，记录值 `yehuo-square.pages.dev`；再在 Pages 项目里添加自定义域名 `chat.daoyidle.com`，等状态 active 后 https://chat.daoyidle.com 即可访问（2026-12-19 已绑定生效）。
-- 本地测试：`node test.mjs`（node:sqlite 模拟 D1，15 项）。
+买后进背包，可装备/卸下/切换，全站生效（帖子/评论/聊天/排行榜的头像框与名字特效、
+个人卡片背景、帖子卡片主题色条）。已拥有的不能重复买。
 
-## 旧页面
-仓库原 `index.html`（弹弓锥度配珠计算器）已备份为 `old-index-backup.html`，提交历史也可恢复。
+## 图标
+全站图标为 [Lucide](https://lucide.dev)（ISC 许可证），仅内联用到的 SVG，无 emoji 图标。
+
+## 设计
+暖白底 + 墨黑 + 火焰橙，圆角卡片、细腻阴影、毛玻璃顶栏/底栏、骨架屏、
+空状态、微动效；手机优先，桌面端同样好看。

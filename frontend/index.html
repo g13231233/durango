@@ -5,192 +5,443 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>夜火广场 · 聊天升级小社区</title>
 <meta name="description" content="发帖、聊天、升级——年轻人的小广场">
+<!-- 图标：Lucide（ISC 许可证，https://lucide.dev），仅内联用到的 SVG -->
 <style>
 :root{
-  --bg:#f7f3ea; --card:#fffdf8; --ink:#22201c; --muted:#8a8378; --line:#ece4d4;
-  --accent:#ff5a3c; --accent-soft:#ffe9e2; --teal:#0e9f8a; --teal-soft:#ddf3ee;
-  --gold:#f5a623; --radius:20px; --shadow:0 6px 24px rgba(90,70,40,.08);
+  --bg:#faf9f6; --surface:#ffffff; --ink:#1a1712; --ink2:#55504a; --muted:#9a948a;
+  --line:#ece8e0; --line2:#f3f0e9;
+  --accent:#f04e23; --accent-deep:#d63f16; --accent-soft:#fdeee8;
+  --gold:#c98a12; --gold-soft:#faf0da;
+  --radius:18px; --shadow:0 1px 2px rgba(26,23,18,.04),0 8px 28px -12px rgba(26,23,18,.10);
+  --shadow-lg:0 2px 4px rgba(26,23,18,.05),0 18px 44px -16px rgba(26,23,18,.18);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 a{color:inherit;text-decoration:none}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
 input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
-.wrap{max-width:680px;margin:0 auto;padding:0 14px}
-header{position:sticky;top:0;z-index:20;background:rgba(247,243,234,.88);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.head{display:flex;align-items:center;gap:10px;padding:12px 0 10px}
-.logo{width:40px;height:40px;border-radius:13px;background:var(--ink);color:#ffb59d;
-  display:grid;place-items:center;font-size:21px;transform:rotate(-4deg)}
-.head h1{font-size:20px;margin:0;letter-spacing:.5px}
-.head .sub{font-size:12px;color:var(--muted);margin-top:1px}
+svg.ic{width:20px;height:20px;flex:none;stroke-width:1.9}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+@media(min-width:1024px){.wrap{max-width:720px}}
+
+/* 顶栏 */
+header{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.82);
+  backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
+  border-bottom:1px solid var(--line2)}
+.head{display:flex;align-items:center;gap:11px;padding:13px 0 12px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--ink);color:#ff8a5c;
+  display:grid;place-items:center;box-shadow:var(--shadow)}
+.logo svg{width:21px;height:21px}
+.head h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.06em}
+.head .sub{font-size:11.5px;color:var(--muted);margin-top:1px;letter-spacing:.14em}
 .head .spacer{flex:1}
-.me-chip{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
-  border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;box-shadow:var(--shadow)}
-.me-chip .ava{width:28px;height:28px;font-size:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;
-  padding:10px 20px;font-size:15px;font-weight:700;transition:transform .12s,opacity .12s}
+.me-chip{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:4px 13px 4px 4px;font-size:13px;font-weight:700;box-shadow:var(--shadow);
+  transition:transform .15s}
+.me-chip:active{transform:scale(.96)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;
+  padding:10px 20px;font-size:15px;font-weight:700;transition:transform .15s,background .15s,opacity .15s}
+.btn svg{width:17px;height:17px}
 .btn:active{transform:scale(.96)}
-.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(255,90,60,.32)}
-.btn-ghost{background:var(--card);border:1px solid var(--line)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px -8px rgba(240,78,35,.65)}
+.btn-primary:hover{background:var(--accent-deep)}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
 .btn-block{width:100%}
-.btn:disabled{opacity:.5}
-.hero{margin:16px 0 4px;background:var(--ink);color:#fff8ee;border-radius:24px;padding:20px;
-  position:relative;overflow:hidden}
-.hero::after{content:"🔥";position:absolute;right:-8px;bottom:-26px;font-size:110px;opacity:.16;transform:rotate(12deg)}
-.hero h2{margin:0 0 6px;font-size:23px;line-height:1.3}
-.hero p{margin:0;font-size:14px;color:#d8cfc0;line-height:1.6}
-.hero .rules{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
-.hero .rules span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
-  padding:5px 11px;border-radius:999px;font-size:12.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:16px;margin:12px 0;animation:rise .35s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.post-head{display:flex;align-items:center;gap:10px}
-.ava{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);
-  display:grid;place-items:center;font-size:22px;flex:none;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.ava.teal{background:var(--teal-soft)}
-.name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.lv{font-size:11px;font-weight:800;color:#fff;background:var(--gold);border-radius:6px;padding:1.5px 6px;letter-spacing:.3px}
-.lv.high{background:var(--accent)}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* Hero */
+.hero{margin:20px 0 6px;background:linear-gradient(145deg,#211d17,#171410 60%);color:#f7f2e9;
+  border-radius:24px;padding:26px 24px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.hero .flame-bg{position:absolute;right:-22px;bottom:-34px;width:170px;height:170px;color:#ff6a3d;opacity:.13;transform:rotate(10deg)}
+.hero .eyebrow{font-size:11px;letter-spacing:.32em;color:#ff9a72;font-weight:700;margin-bottom:10px}
+.hero h2{margin:0 0 8px;font-size:25px;line-height:1.35;font-weight:800;letter-spacing:.01em;position:relative}
+.hero p{margin:0;font-size:14px;color:#c9c1b2;line-height:1.7;position:relative;max-width:30em}
+.hero .rules{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;position:relative}
+.hero .rules span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.13);padding:6px 12px;border-radius:999px;font-size:12.5px;color:#ede6d8}
+.hero .rules svg{width:14px;height:14px;color:#ff9a72}
+
+/* 卡片与帖子 */
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin:12px 0;animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.post-head{display:flex;align-items:center;gap:11px}
+.ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-size:16px;font-weight:800;color:#fff;overflow:hidden;position:relative;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava.c0{background:linear-gradient(140deg,#f04e23,#f5833a)}
+.ava.c1{background:linear-gradient(140deg,#0e8a74,#2db89b)}
+.ava.c2{background:linear-gradient(140deg,#b7791f,#e0aa3e)}
+.ava.c3{background:linear-gradient(140deg,#5b5bd6,#8b7ee8)}
+.ava.c4{background:linear-gradient(140deg,#c2407a,#e86a9c)}
+.ava.c5{background:linear-gradient(140deg,#2e6fb7,#5aa3dd)}
+.ava.c6{background:linear-gradient(140deg,#4a6741,#7ba05b)}
+.ava.c7{background:linear-gradient(140deg,#3d3a36,#6e675e)}
+.name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lv{display:inline-flex;align-items:center;gap:3.5px;font-size:10.5px;font-weight:800;letter-spacing:.04em;
+  color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:2.5px 8px 2.5px 6px}
+.lv svg{width:11px;height:11px}
+.lv.high{color:var(--accent-deep);background:var(--accent-soft)}
 .time{font-size:12px;color:var(--muted);margin-top:2px}
-.post-title{font-size:17px;font-weight:800;margin:12px 0 4px;line-height:1.4}
-.post-body{font-size:15.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:6px 0 2px}
-.post-actions{display:flex;gap:8px;margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
-.act{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--muted);font-weight:600;
-  padding:6px 13px;border-radius:999px;background:#faf6ec;transition:all .15s}
+.post-title{font-size:17.5px;font-weight:800;margin:14px 0 5px;line-height:1.45;letter-spacing:.01em}
+.post-body{font-size:15.5px;line-height:1.72;color:#33302a;white-space:pre-wrap;word-break:break-word;margin:6px 0 2px}
+.post-imgs{display:grid;gap:6px;margin-top:13px;border-radius:14px;overflow:hidden}
+.post-imgs.n1{grid-template-columns:1fr}
+.post-imgs.n2{grid-template-columns:1fr 1fr}
+.post-imgs.n3{grid-template-columns:1fr 1fr 1fr}
+.post-imgs.n4,.post-imgs.n5,.post-imgs.n6{grid-template-columns:1fr 1fr 1fr}
+.post-imgs figure{margin:0;position:relative;background:var(--line2);cursor:zoom-in;overflow:hidden}
+.post-imgs.n1 figure{aspect-ratio:4/3;max-height:460px}
+.post-imgs:not(.n1) figure{aspect-ratio:1}
+.post-imgs img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.post-imgs figure:active img{transform:scale(1.03)}
+.post-actions{display:flex;gap:6px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line2)}
+.act{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);font-weight:600;
+  padding:7px 14px;border-radius:999px;transition:all .15s}
+.act svg{width:17px;height:17px}
+.act:hover{background:var(--bg)}
 .act:active{transform:scale(.93)}
-.act.liked{color:var(--accent);background:var(--accent-soft)}
-.act .heart{display:inline-block}
-.act.liked .heart{animation:pop .3s ease}
-@keyframes pop{40%{transform:scale(1.45)}}
-.composer textarea,.field{width:100%;border:1.5px solid var(--line);border-radius:14px;background:#fff;
-  padding:12px 14px;outline:none;transition:border-color .15s;resize:vertical}
-.composer textarea:focus,.field:focus{border-color:var(--accent)}
-.composer .row{display:flex;gap:8px;margin-top:10px;align-items:center}
-.composer .hint{font-size:12px;color:var(--muted);flex:1}
-.empty{text-align:center;color:var(--muted);padding:44px 20px;font-size:15px;line-height:1.8}
-.empty .big{font-size:44px;display:block;margin-bottom:8px}
-.section-title{font-size:16px;font-weight:800;margin:22px 2px 2px;display:flex;align-items:center;gap:8px}
-.load-more{display:block;margin:14px auto}
+.act.liked{color:var(--accent)}
+.act.liked svg{fill:var(--accent);stroke:var(--accent);animation:pop .32s ease}
+@keyframes pop{40%{transform:scale(1.4)}}
+.del{color:var(--muted);margin-left:auto;display:inline-flex;padding:6px;border-radius:8px}
+.del svg{width:17px;height:17px}
+.del:hover{color:#c0392b;background:#fdf0ee}
+
+/* 发帖框 */
+.composer .field,.composer textarea{width:100%;border:1px solid var(--line);border-radius:13px;
+  background:var(--bg);padding:12px 14px;outline:none;transition:border-color .15s,background .15s;resize:vertical}
+.composer .field:focus,.composer textarea:focus{border-color:#f2b8a6;background:#fff}
+.composer .field{font-weight:700}
+.composer .row{display:flex;gap:8px;margin-top:11px;align-items:center}
+.composer .hint{font-size:12px;color:var(--muted);flex:1;display:flex;align-items:center;gap:5px}
+.composer .hint svg{width:13px;height:13px}
+.tool-btn{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink2);
+  border:1px solid var(--line);border-radius:999px;padding:8px 14px;transition:all .15s;background:#fff}
+.tool-btn svg{width:17px;height:17px;color:var(--accent)}
+.tool-btn:active{transform:scale(.95)}
+.pick-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.pick-grid:empty{display:none}
+.pick{width:76px;height:76px;border-radius:13px;overflow:hidden;position:relative;background:var(--line2);
+  box-shadow:inset 0 0 0 1px var(--line)}
+.pick img{width:100%;height:100%;object-fit:cover;display:block}
+.pick button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;
+  background:rgba(20,17,13,.68);color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.pick button svg{width:13px;height:13px}
+.pick .busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.55);color:var(--accent)}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 骨架屏与空状态 */
+.skel{background:var(--surface);border:1px solid var(--line2);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin:12px 0}
+.skel .bar{border-radius:8px;background:linear-gradient(100deg,var(--line2) 40%,#faf7f0 50%,var(--line2) 60%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.empty{text-align:center;color:var(--muted);padding:48px 24px;font-size:14.5px;line-height:1.85}
+.empty .ic-wrap{width:62px;height:62px;border-radius:20px;background:var(--surface);border:1px solid var(--line);
+  display:grid;place-items:center;margin:0 auto 14px;color:#c9c2b4;box-shadow:var(--shadow)}
+.empty .ic-wrap svg{width:27px;height:27px}
+.empty b{color:var(--ink2);font-size:15.5px}
+.section-title{font-size:16.5px;font-weight:800;margin:26px 2px 2px;display:flex;align-items:center;gap:8px;letter-spacing:.02em}
+.section-title svg{width:18px;height:18px;color:var(--accent)}
+.section-sub{color:var(--muted);font-size:13px;margin:5px 2px 0}
+.load-more{display:flex;margin:16px auto}
+
 /* 聊天室 */
-.chat-box{display:flex;flex-direction:column;gap:14px;padding:16px 2px 8px}
-.msg{display:flex;gap:9px;align-items:flex-end;animation:rise .25s ease both}
+.chat-box{display:flex;flex-direction:column;gap:16px;padding:18px 2px 8px}
+.msg{display:flex;gap:10px;align-items:flex-end;animation:rise .3s ease both}
 .msg.mine{flex-direction:row-reverse}
-.msg .ava{width:34px;height:34px;font-size:18px}
+.msg .ava{width:34px;height:34px;font-size:13px}
 .msg .bubble-wrap{max-width:76%}
-.msg .who{font-size:11.5px;color:var(--muted);margin:0 4px 4px;display:flex;gap:5px;align-items:center}
+.msg .who{font-size:11.5px;color:var(--muted);margin:0 5px 5px;display:flex;gap:6px;align-items:center}
 .msg.mine .who{flex-direction:row-reverse}
-.bubble{background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 6px;
-  padding:10px 14px;font-size:15px;line-height:1.55;word-break:break-word;box-shadow:var(--shadow)}
-.msg.mine .bubble{background:var(--accent);color:#fff;border-color:var(--accent);border-radius:18px 18px 6px 18px}
-.chat-bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:15;
-  background:rgba(247,243,234,.92);backdrop-filter:blur(12px);padding:8px 0}
-.chat-bar .inner{max-width:680px;margin:0 auto;padding:0 14px;display:flex;gap:8px}
-.chat-bar input{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:11px 16px;background:#fff;outline:none}
-.chat-bar input:focus{border-color:var(--accent)}
-.chat-pad{height:64px}
+.bubble{background:var(--surface);border:1px solid var(--line2);border-radius:19px 19px 19px 7px;
+  padding:11px 15px;font-size:15px;line-height:1.6;word-break:break-word;box-shadow:var(--shadow)}
+.msg.mine .bubble{background:var(--ink);color:#f7f2e9;border-color:var(--ink);border-radius:19px 19px 7px 19px}
+.chat-bar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;
+  background:rgba(250,249,246,.88);backdrop-filter:blur(14px);padding:9px 0}
+.chat-bar .inner{max-width:680px;margin:0 auto;padding:0 16px;display:flex;gap:9px}
+.chat-bar input{flex:1;border:1px solid var(--line);border-radius:999px;padding:12px 18px;background:#fff;outline:none;min-width:0}
+.chat-bar input:focus{border-color:#f2b8a6}
+.chat-bar .btn{padding:11px 17px}
+.chat-pad{height:66px}
+
 /* 底部导航 */
-nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,253,248,.94);
-  backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabbar .inner{max-width:680px;margin:0 auto;display:flex}
-nav.tabbar button{flex:1;padding:8px 0 7px;font-size:12px;color:var(--muted);font-weight:600;
-  display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.tabbar button .ico{font-size:21px;line-height:1}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.9);
+  backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
+  border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabbar .inner{max-width:680px;margin:0 auto;display:flex;padding:6px 10px 5px}
+nav.tabbar button{flex:1;padding:7px 0 6px;font-size:11.5px;color:var(--muted);font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px;transition:color .15s}
+nav.tabbar button svg{width:22px;height:22px}
 nav.tabbar button.on{color:var(--accent)}
+nav.tabbar button.on svg{stroke-width:2.2}
+
 /* 我的 */
-.profile-card{background:var(--ink);color:#fff8ee;border:none}
-.profile-card .ava{width:64px;height:64px;font-size:34px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+.profile-card{background:linear-gradient(145deg,#211d17,#171410 62%);color:#f7f2e9;border:none;
+  padding:24px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.profile-card .flame-bg{position:absolute;right:-26px;top:-30px;width:150px;height:150px;color:#ff6a3d;opacity:.12;transform:rotate(14deg)}
+.profile-card .ava{width:66px;height:66px;font-size:26px;box-shadow:0 0 0 3px rgba(255,255,255,.16)}
 .profile-card .name{font-size:20px}
-.profile-card .time{color:#b9ae9c}
-.xp-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.16);margin:14px 0 7px;overflow:hidden}
-.xp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--accent));
-  transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.xp-text{font-size:12.5px;color:#d8cfc0}
-.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center;box-shadow:var(--shadow)}
-.stat b{font-size:20px;display:block}
-.stat span{font-size:12px;color:var(--muted)}
-.emoji-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.emoji-row button{width:46px;height:46px;font-size:24px;border-radius:14px;background:#faf6ec;border:2px solid transparent}
-.emoji-row button.on{border-color:var(--accent);background:var(--accent-soft)}
-.rank-row{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.profile-card .time{color:#b3a893}
+.xp-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);margin:18px 0 8px;overflow:hidden;position:relative}
+.xp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e0aa3e,#f04e23);
+  transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.xp-text{font-size:12.5px;color:#c9c1b2;position:relative}
+.ava-edit{display:flex;align-items:center;gap:14px}
+.ava-edit .ava{width:58px;height:58px;font-size:22px}
+.ava-edit .ops{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.link-btn{font-size:13.5px;font-weight:700;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+.link-btn svg{width:15px;height:15px}
+.link-btn.danger{color:#c0392b}
+.style-row{display:flex;gap:9px;flex-wrap:wrap;margin:11px 0 4px}
+.style-row button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  font-weight:800;font-size:16px;position:relative;transition:transform .15s}
+.style-row button:active{transform:scale(.92)}
+.style-row button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.style-row button .tick{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;
+  background:var(--accent);color:#fff;display:grid;place-items:center;border:2px solid #fff}
+.style-row button .tick svg{width:10px;height:10px;stroke-width:3}
+.field{width:100%;border:1px solid var(--line);border-radius:13px;background:var(--bg);
+  padding:12px 14px;outline:none;transition:border-color .15s,background .15s}
+.field:focus{border-color:#f2b8a6;background:#fff}
+.form-label{font-size:13px;font-weight:700;display:block;margin:16px 0 7px;color:var(--ink2)}
+.rank-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line2)}
 .rank-row:last-child{border-bottom:none}
-.rank-no{width:26px;text-align:center;font-weight:900;color:var(--muted)}
-.rank-row:nth-child(1) .rank-no{color:var(--gold);font-size:19px}
+.rank-no{width:28px;text-align:center;font-weight:800;color:var(--muted);font-size:15px;display:grid;place-items:center}
+.rank-no svg{width:20px;height:20px}
+.rank-row.top1 .rank-no{color:var(--gold)}
+.rank-row.top2 .rank-no{color:#9aa3ab}
+.rank-row.top3 .rank-no{color:#b0764a}
+.rank-row .ava{width:38px;height:38px;font-size:14px}
 .rank-row .grow{flex:1;min-width:0}
-.rank-xp{font-weight:800;color:var(--accent);font-size:14px}
-/* 弹窗与提示 */
-.overlay{position:fixed;inset:0;background:rgba(34,32,28,.5);z-index:40;display:none;
-  align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.rank-xp{font-weight:800;color:var(--accent);font-size:14px;text-align:right}
+.rank-xp small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+
+/* 弹窗 / 提示 / 大图 */
+.overlay{position:fixed;inset:0;background:rgba(24,20,15,.52);z-index:40;display:none;
+  align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
 .overlay.show{display:flex}
-.sheet{background:var(--bg);width:100%;max-width:680px;max-height:88vh;overflow:auto;
-  border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .3s ease}
-@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:90vh;overflow:auto;
+  border-radius:26px 26px 0 0;padding:26px 22px calc(24px + env(safe-area-inset-bottom));
+  animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(44px);opacity:0}to{transform:none;opacity:1}}
 @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:26px;margin:20px}}
-.sheet h3{margin:0 0 4px;font-size:20px}
-.sheet .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px;line-height:1.6}
-.sheet label{font-size:13px;font-weight:700;display:block;margin:14px 0 6px}
-.seg{display:flex;background:#efe8d8;border-radius:999px;padding:4px;margin-bottom:6px}
-.seg button{flex:1;padding:9px;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted)}
+.sheet .logo{margin-bottom:14px}
+.sheet h3{margin:0 0 5px;font-size:21px;font-weight:800}
+.sheet .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px;line-height:1.65}
+.seg{display:flex;background:#f0ece3;border-radius:999px;padding:4px}
+.seg button{flex:1;padding:9px;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted);transition:all .15s}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
-  background:var(--ink);color:#fff8ee;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;
-  z-index:60;opacity:0;pointer-events:none;transition:all .3s;box-shadow:0 10px 30px rgba(0,0,0,.25);
+.toast{position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:var(--ink);color:#f7f2e9;padding:12px 21px;border-radius:999px;font-size:14px;font-weight:600;
+  z-index:60;opacity:0;pointer-events:none;transition:all .3s;box-shadow:var(--shadow-lg);
   max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.levelup{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(34,32,28,.55)}
+.levelup{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(24,20,15,.58);backdrop-filter:blur(4px)}
 .levelup.show{display:grid}
-.levelup .box{background:var(--card);border-radius:28px;padding:34px 40px;text-align:center;animation:pop .45s ease;max-width:84vw}
-.levelup .big{font-size:56px}
-.levelup h3{margin:10px 0 4px;font-size:24px}
-.levelup p{color:var(--muted);margin:0 0 18px}
+.levelup .box{background:var(--surface);border-radius:28px;padding:36px 42px;text-align:center;
+  animation:pop .45s ease;max-width:84vw;box-shadow:var(--shadow-lg)}
+.levelup .medal{width:76px;height:76px;border-radius:50%;margin:0 auto;display:grid;place-items:center;
+  background:var(--gold-soft);color:var(--gold)}
+.levelup .medal svg{width:38px;height:38px}
+.levelup h3{margin:16px 0 5px;font-size:24px;font-weight:800}
+.levelup p{color:var(--muted);margin:0 0 20px;line-height:1.6}
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(12,10,8,.94);display:none;
+  place-items:center;padding:18px;cursor:zoom-out}
+.lightbox.show{display:grid}
+.lightbox img{max-width:100%;max-height:92vh;border-radius:12px;box-shadow:var(--shadow-lg);animation:rise .3s ease}
+.lightbox .close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:40px;height:40px;
+  border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
 .hidden{display:none!important}
-.comment{display:flex;gap:9px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.comment{display:flex;gap:10px;padding:13px 0;border-bottom:1px solid var(--line2)}
 .comment:last-child{border-bottom:none}
-.comment .ava{width:34px;height:34px;font-size:18px}
-.comment .body{font-size:14.5px;line-height:1.55;margin-top:3px;word-break:break-word}
-.back-btn{font-weight:700;font-size:15px;padding:14px 0 2px;display:inline-flex;gap:5px;align-items:center}
-.del{color:#c0392b;font-size:13px;font-weight:600;margin-left:auto}
+.comment .ava{width:35px;height:35px;font-size:13px}
+.comment .body{font-size:14.5px;line-height:1.62;margin-top:3px;word-break:break-word;color:#33302a}
+.back-btn{font-weight:700;font-size:15px;padding:16px 0 2px;display:inline-flex;gap:4px;align-items:center;color:var(--ink2)}
+.back-btn svg{width:18px;height:18px}
+
+/* 金币 */
+.coin-chip{display:inline-flex;align-items:center;gap:5px;background:var(--gold-soft);color:var(--gold);
+  border-radius:999px;padding:4px 11px;font-size:13px;font-weight:800}
+.coin-chip svg{width:15px;height:15px}
+.wallet-card{display:flex;align-items:center;gap:14px}
+.wallet-card .coin-big{width:52px;height:52px;border-radius:16px;background:var(--gold-soft);color:var(--gold);
+  display:grid;place-items:center}
+.wallet-card .coin-big svg{width:27px;height:27px}
+.wallet-card .bal{font-size:26px;font-weight:800;line-height:1.1}
+.wallet-card .bal small{font-size:13px;color:var(--muted);font-weight:600}
+.ledger-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line2);font-size:14px}
+.ledger-row:last-child{border-bottom:none}
+.ledger-row .grow{flex:1;color:var(--ink2)}
+.ledger-row .delta{font-weight:800}
+.ledger-row .delta.plus{color:#0e8a74}.ledger-row .delta.minus{color:var(--accent)}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:var(--ink2)}
+.rules-grid span{background:var(--bg);border:1px solid var(--line2);border-radius:11px;padding:9px 11px;display:flex;gap:7px;align-items:center}
+.rules-grid svg{width:15px;height:15px;color:var(--gold);flex:none}
+
+/* 商城（Steam 点数商店式） */
+.shop-tabs{display:flex;gap:7px;margin:14px 0 4px;flex-wrap:wrap}
+.shop-tabs button{padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);display:inline-flex;gap:6px;align-items:center;transition:all .15s}
+.shop-tabs button svg{width:15px;height:15px}
+.shop-tabs button.on{background:var(--ink);color:#f7f2e9;border-color:var(--ink)}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:11px}
+@media(min-width:640px){.shop-grid{grid-template-columns:1fr 1fr 1fr}}
+.shop-item{background:var(--surface);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);
+  padding:16px 13px 13px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.shop-item .preview{height:74px;display:grid;place-items:center;width:100%;border-radius:12px;margin-bottom:8px;overflow:hidden;position:relative}
+.shop-item .preview.dark{background:linear-gradient(145deg,#26221c,#171410)}
+.shop-item .preview.light{background:var(--bg)}
+.shop-item h4{margin:0;font-size:14.5px;font-weight:800}
+.shop-item p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5;min-height:17px}
+.shop-item .price{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--gold);font-size:14px;margin:6px 0 9px}
+.shop-item .price svg{width:15px;height:15px}
+.shop-item .btn{padding:8px 0;width:100%;font-size:13.5px}
+.btn-owned{background:var(--bg);border:1px solid var(--line);color:var(--ink2)}
+.btn-equipped{background:#e7f4f0;color:#0e8a74;border:1px solid #cde9e0}
+
+/* 头像框动画 */
+.ava-wrap{position:relative;display:inline-grid;place-items:center;flex:none;margin:4px}
+.ava-wrap .frame-fx{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;z-index:2}
+.frame-frame-minimal .frame-fx{border:2px solid #c7ccd1;box-shadow:0 0 0 1px rgba(255,255,255,.7),inset 0 0 0 1px rgba(0,0,0,.06)}
+.frame-frame-gold .frame-fx{background:conic-gradient(from 0deg,#f6d365,#b7791f,#ffe9a8,#b7791f,#f6d365);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  animation:frame-spin 3.2s linear infinite;filter:drop-shadow(0 0 5px rgba(224,170,62,.75))}
+.frame-frame-neon .frame-fx{border:2.5px solid #22d3ee;box-shadow:0 0 10px #22d3ee,0 0 22px rgba(34,211,238,.55),inset 0 0 8px rgba(34,211,238,.6);
+  animation:neon-pulse 1.6s ease-in-out infinite}
+@keyframes neon-pulse{50%{box-shadow:0 0 4px #e879f9,0 0 16px rgba(232,121,249,.7),inset 0 0 6px rgba(232,121,249,.6);border-color:#e879f9}}
+.frame-frame-flame .frame-fx{border:2.5px solid #f04e23;
+  box-shadow:0 0 8px rgba(240,78,35,.9),0 -4px 14px rgba(245,131,58,.85),0 3px 10px rgba(240,78,35,.5),inset 0 0 7px rgba(245,131,58,.7);
+  animation:flame-flicker .55s ease-in-out infinite alternate}
+@keyframes flame-flicker{from{box-shadow:0 0 6px rgba(240,78,35,.75),0 -2px 9px rgba(245,131,58,.7),inset 0 0 5px rgba(245,131,58,.55)}
+  to{box-shadow:0 0 12px rgba(240,78,35,1),0 -7px 19px rgba(255,160,60,.95),0 4px 12px rgba(240,78,35,.6),inset 0 0 9px rgba(255,160,60,.85)}}
+.frame-frame-electric .frame-fx{background:conic-gradient(from 0deg,transparent 0 12%,#7dd3fc 16%,transparent 22% 45%,#e0f2fe 50%,transparent 56% 78%,#38bdf8 84%,transparent 90%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  animation:frame-spin .9s linear infinite;filter:drop-shadow(0 0 6px rgba(56,189,248,.95))}
+.frame-frame-star .frame-fx{border:2px solid rgba(167,139,250,.85);
+  background:
+    radial-gradient(circle at 18% 8%,#fff 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 82% 16%,#fde68a 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 92% 72%,#fff 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 30% 94%,#c4b5fd 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 6% 58%,#fde68a 0 1.3px,transparent 2px);
+  box-shadow:0 0 12px rgba(139,126,232,.65),inset 0 0 9px rgba(139,126,232,.45);
+  animation:star-twinkle 1.8s ease-in-out infinite}
+@keyframes star-twinkle{50%{box-shadow:0 0 20px rgba(167,139,250,.95),inset 0 0 14px rgba(167,139,250,.7)}}
+@keyframes frame-spin{to{transform:rotate(360deg)}}
+
+/* 名字特效 */
+.nfx{font-weight:800}
+.nfx-name-coral{color:var(--accent)}
+.nfx-name-gold{background:linear-gradient(100deg,#b7791f,#f6d365 45%,#b7791f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nfx-name-ice{background:linear-gradient(100deg,#2e6fb7,#7dd3fc 50%,#2e6fb7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nfx-name-glow{color:#c026d3;text-shadow:0 0 8px rgba(232,121,249,.85),0 0 18px rgba(34,211,238,.55);animation:neon-pulse 1.8s ease-in-out infinite}
+.nfx-name-flow{background:linear-gradient(90deg,#f04e23,#f5a623,#0e9f8a,#2e6fb7,#c026d3,#f04e23);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:name-flow 3s linear infinite}
+@keyframes name-flow{to{background-position:220% 0}}
+
+/* 资料背景 */
+.profile-card.bg-bg-carbon{background:repeating-linear-gradient(45deg,#1c1a17 0 8px,#23201b 8px 16px)}
+.profile-card.bg-bg-dusk{background:linear-gradient(140deg,#3b2a4a,#8a3b4f 55%,#e07a3f)}
+.profile-card.bg-bg-aurora{background:linear-gradient(120deg,#0b2233,#0e5a4a 35%,#3a7bd5 65%,#7b4fa6);
+  background-size:220% 220%;animation:bg-drift 9s ease-in-out infinite}
+.profile-card.bg-bg-starry{background:
+  radial-gradient(circle at 15% 25%,#fff 0 1.2px,transparent 2px),
+  radial-gradient(circle at 70% 15%,#fde68a 0 1px,transparent 1.8px),
+  radial-gradient(circle at 85% 60%,#fff 0 1.3px,transparent 2.1px),
+  radial-gradient(circle at 35% 80%,#c4b5fd 0 1px,transparent 1.8px),
+  radial-gradient(circle at 55% 45%,#fff 0 .9px,transparent 1.6px),
+  linear-gradient(150deg,#10142b,#1d2547 60%,#2b2350)}
+.profile-card.bg-bg-flame{background:linear-gradient(160deg,#2a1208,#6e2410 45%,#c7431b 75%,#f5833a);
+  background-size:180% 180%;animation:bg-drift 6s ease-in-out infinite}
+@keyframes bg-drift{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
+.preview.bg-bg-carbon{background:repeating-linear-gradient(45deg,#1c1a17 0 8px,#23201b 8px 16px)}
+.preview.bg-bg-dusk{background:linear-gradient(140deg,#3b2a4a,#8a3b4f 55%,#e07a3f)}
+.preview.bg-bg-aurora{background:linear-gradient(120deg,#0b2233,#0e5a4a 35%,#3a7bd5 65%,#7b4fa6);background-size:220% 220%;animation:bg-drift 9s ease-in-out infinite}
+.preview.bg-bg-starry{background:radial-gradient(circle at 20% 30%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 75% 20%,#fde68a 0 1px,transparent 1.8px),radial-gradient(circle at 85% 70%,#fff 0 1.3px,transparent 2.1px),linear-gradient(150deg,#10142b,#2b2350)}
+.preview.bg-bg-flame{background:linear-gradient(160deg,#2a1208,#c7431b 70%,#f5833a);background-size:180% 180%;animation:bg-drift 6s ease-in-out infinite}
+.post-theme{position:relative;overflow:hidden}
+.post-theme::before{content:"";position:absolute;top:0;left:0;right:0;height:3.5px}
+.post-theme.bg-bg-carbon::before{background:repeating-linear-gradient(45deg,#3d3a36 0 8px,#6e675e 8px 16px)}
+.post-theme.bg-bg-dusk::before{background:linear-gradient(90deg,#3b2a4a,#e07a3f)}
+.post-theme.bg-bg-aurora::before{background:linear-gradient(90deg,#0e5a4a,#3a7bd5,#7b4fa6)}
+.post-theme.bg-bg-starry::before{background:linear-gradient(90deg,#10142b,#7b6fd0)}
+.post-theme.bg-bg-flame::before{background:linear-gradient(90deg,#6e2410,#f5833a)}
+
+/* 徽章 */
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:480px){.badge-grid{grid-template-columns:repeat(2,1fr)}}
+.badge-item{text-align:center;padding:14px 6px 11px;border-radius:14px;background:var(--bg);border:1px solid var(--line2)}
+.badge-item .medal{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;
+  background:var(--gold-soft);color:var(--gold)}
+.badge-item .medal svg{width:23px;height:23px}
+.badge-item b{font-size:13px;display:block}
+.badge-item span{font-size:11px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+.badge-item.locked{opacity:.45;filter:grayscale(.8)}
+
+/* 打赏 */
+.tip-amounts{display:flex;gap:9px;margin:14px 0}
+.tip-amounts button{flex:1;padding:13px 0;border-radius:14px;border:1.5px solid var(--line);font-weight:800;
+  font-size:16px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--gold)}
+.tip-amounts button svg{width:17px;height:17px}
+.tip-amounts button.on{border-color:var(--gold);background:var(--gold-soft)}
+.act.tipped{color:var(--gold)}
 </style>
 </head>
 <body>
 <header><div class="wrap head">
-  <div class="logo">🔥</div>
-  <div><h1>夜火广场</h1><div class="sub">发帖 · 聊天 · 升级</div></div>
+  <div class="logo" data-icon="flame"></div>
+  <div><h1>夜火广场</h1><div class="sub">YEHUO SQUARE</div></div>
   <div class="spacer"></div>
   <div id="head-me"></div>
 </div></header>
 
 <main class="wrap">
-  <!-- 广场 -->
   <section id="view-feed">
     <div class="hero">
-      <h2>来都来了，聊两句再走 👋</h2>
+      <span class="flame-bg" data-icon="flame"></span>
+      <div class="eyebrow">YEHUO SQUARE</div>
+      <h2>来都来了，聊两句再走</h2>
       <p>发帖、评论、聊天都能涨经验，聊得越多等级越高。看看谁先冲到 Lv.10「传奇夜行者」。</p>
-      <div class="rules"><span>✍️ 发帖 +10 经验</span><span>💬 评论 +5</span><span>🗣️ 聊天 +2</span></div>
+      <div class="rules">
+        <span data-icon="pen-line">发帖 +10 经验</span>
+        <span data-icon="message-circle">评论 +5</span>
+        <span data-icon="messages-square">聊天 +2</span>
+        <span data-icon="image-plus">发帖可带图片</span>
+      </div>
     </div>
     <div class="card composer" id="composer">
       <input id="post-title" class="field" maxlength="60" placeholder="标题（可不填）" style="margin-bottom:8px">
       <textarea id="post-body" rows="3" maxlength="2000" placeholder="今天想聊点什么？"></textarea>
-      <div class="row"><span class="hint" id="composer-hint">发帖 +10 经验</span>
-        <button class="btn btn-primary" id="post-submit">发布</button></div>
+      <div class="pick-grid" id="pick-grid"></div>
+      <input type="file" id="post-file" accept="image/*" multiple class="hidden">
+      <div class="row">
+        <button class="tool-btn" id="add-img-btn" type="button"><span data-icon="image-plus"></span>图片</button>
+        <span class="hint" id="composer-hint"></span>
+        <button class="btn btn-primary" id="post-submit"><span data-icon="send"></span>发布</button>
+      </div>
     </div>
-    <div class="section-title">🌙 最新帖子</div>
+    <div class="section-title"><span data-icon="sparkles"></span>最新帖子</div>
     <div id="post-list"></div>
     <button class="btn btn-ghost load-more hidden" id="load-more">加载更多</button>
   </section>
 
-  <!-- 帖子详情 -->
   <section id="view-post" class="hidden">
-    <button class="back-btn" id="back-btn">← 返回广场</button>
+    <button class="back-btn" id="back-btn"><span data-icon="chevron-left"></span>返回广场</button>
     <div id="post-detail"></div>
-    <div class="section-title">💬 评论</div>
+    <div class="section-title"><span data-icon="message-circle"></span>评论</div>
     <div class="card"><div id="comment-list"></div>
-      <div class="composer" style="margin-top:12px">
+      <div class="composer" style="margin-top:14px">
         <textarea id="comment-body" rows="2" maxlength="500" placeholder="说点什么…（评论 +5 经验）"></textarea>
         <div class="row"><span class="hint"></span>
           <button class="btn btn-primary" id="comment-submit">评论</button></div>
@@ -198,67 +449,120 @@ nav.tabbar button.on{color:var(--accent)}
     </div>
   </section>
 
-  <!-- 聊天室 -->
   <section id="view-chat" class="hidden">
-    <div class="section-title">🗣️ 公共聊天室</div>
-    <p style="color:var(--muted);font-size:13px;margin:4px 2px 0">随便聊，聊天涨经验（30 秒一次，每日上限 40）</p>
+    <div class="section-title"><span data-icon="messages-square"></span>公共聊天室</div>
+    <p class="section-sub">随便聊，聊天涨经验（30 秒一次，每日上限 40）</p>
     <div class="chat-box" id="chat-list"></div>
     <div class="chat-pad"></div>
     <div class="chat-bar" id="chat-bar"><div class="inner">
       <input id="chat-input" maxlength="300" placeholder="说点什么…" autocomplete="off">
-      <button class="btn btn-primary" id="chat-send">发送</button>
+      <button class="btn btn-primary" id="chat-send"><span data-icon="send"></span>发送</button>
     </div></div>
   </section>
 
-  <!-- 我的 -->
   <section id="view-me" class="hidden">
     <div id="me-area"></div>
-    <div class="section-title">🏆 等级排行榜</div>
-    <div class="card" id="rank-list"><div class="empty">加载中…</div></div>
-    <div class="section-title">📝 我的帖子</div>
+    <div id="wallet-area"></div>
+    <div id="shop-area"></div>
+    <div id="badge-area"></div>
+    <div class="section-title"><span data-icon="trophy"></span>等级排行榜</div>
+    <div class="card" id="rank-list"></div>
+    <div class="section-title"><span data-icon="pen-line"></span>我的帖子</div>
     <div id="my-posts"></div>
   </section>
 </main>
 
 <nav class="tabbar"><div class="inner">
-  <button data-view="feed" class="on"><span class="ico">🌙</span>广场</button>
-  <button data-view="chat"><span class="ico">🗣️</span>聊天室</button>
-  <button data-view="me"><span class="ico">⭐</span>我的</button>
+  <button data-view="feed" class="on"><span data-icon="layout-grid"></span>广场</button>
+  <button data-view="chat"><span data-icon="messages-square"></span>聊天室</button>
+  <button data-view="me"><span data-icon="circle-user-round"></span>我的</button>
 </div></nav>
 
-<!-- 登录/注册 -->
 <div class="overlay" id="auth-overlay"><div class="sheet">
-  <h3 id="auth-title">欢迎来到夜火广场 🔥</h3>
-  <div class="sub">注册个账号就能发帖聊天升级，30 秒搞定。</div>
+  <div class="logo" data-icon="flame"></div>
+  <h3>欢迎来到夜火广场</h3>
+  <div class="sub">注册个账号就能发帖、带图、聊天升级，30 秒搞定。</div>
   <div class="seg">
     <button id="seg-login" class="on">登录</button>
     <button id="seg-register">注册</button>
   </div>
-  <label>用户名</label>
-  <input id="auth-username" class="field" maxlength="32" placeholder="2-32 位，中文/字母/数字" autocomplete="username">
-  <label>密码</label>
+  <label class="form-label">用户名</label>
+  <input id="auth-username" class="field" maxlength="32" placeholder="2-32 位，中文 / 字母 / 数字" autocomplete="username">
+  <label class="form-label">密码</label>
   <input id="auth-password" class="field" type="password" maxlength="128" placeholder="至少 8 位" autocomplete="current-password">
-  <div style="height:18px"></div>
+  <div style="height:20px"></div>
   <button class="btn btn-primary btn-block" id="auth-submit">登录</button>
   <button class="btn btn-block" id="auth-close" style="margin-top:8px;color:var(--muted)">先逛逛</button>
 </div></div>
 
+<div class="overlay" id="tip-overlay"><div class="sheet">
+  <div class="logo" data-icon="gift"></div>
+  <h3>打赏作者</h3>
+  <div class="sub" id="tip-sub">金币会直接转到作者账户</div>
+  <div class="tip-amounts" id="tip-amounts"></div>
+  <label class="form-label">自定义金额</label>
+  <input id="tip-custom" class="field" type="number" min="1" max="10000" placeholder="输入金币数">
+  <div style="height:18px"></div>
+  <button class="btn btn-primary btn-block" id="tip-confirm">确认打赏</button>
+  <button class="btn btn-block" id="tip-close" style="margin-top:8px;color:var(--muted)">取消</button>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="levelup" id="levelup"><div class="box">
-  <div class="big">🎉</div><h3 id="levelup-title">升级啦！</h3><p id="levelup-sub"></p>
+  <div class="medal" data-icon="trophy"></div>
+  <h3 id="levelup-title">升级啦</h3><p id="levelup-sub"></p>
   <button class="btn btn-primary" onclick="document.getElementById('levelup').classList.remove('show')">太棒了</button>
 </div></div>
+<div class="lightbox" id="lightbox"><button class="close" data-icon="x"></button><img id="lightbox-img" alt="大图"></div>
+<input type="file" id="avatar-file" accept="image/*" class="hidden">
 
 <script>
-const API_BASE = ""; // 同域 /api/*，由 Pages Functions 代理到后端 Worker
-const EMOJIS = ["🦊","🐱","🐼","🐰","🦉","🐯","🐸","🦄","🐙","🍑","🐶","🦁","🐨","🍓","⚡","🌙"];
+/* Lucide 图标（ISC 许可证）内联 SVG，仅用到以下图标 */
+const ICONS = {
+  "flame": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+  "layout-grid": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>',
+  "circle-user-round": '<path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>',
+  "heart": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+  "image-plus": '<path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/>',
+  "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  "send": '<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/>',
+  "trophy": '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+  "pen-line": '<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  "sparkles": '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  "crown": '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+  "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "chevron-left": '<path d="m15 18-6-6 6-6"/>',
+  "camera": '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  "check": '<path d="M20 6 9 17l-5-5"/>',
+  "log-out": '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+  "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/>',
+  "coins": '<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/>',
+  "gift": '<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+  "wallet": '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
+  "medal": '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
+  "palette": '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+  "loader": '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+};
+const icon = (name, cls = "ic") =>
+  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+document.querySelectorAll("[data-icon]").forEach((el) => {
+  el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
+});
+</script>
+<script>
+const API_BASE = "";
+const MAX_IMGS = 6;
 let token = localStorage.getItem("yh_token") || "";
 let me = null, currentView = "feed", currentPostId = null;
 let feedBefore = 0, chatAfter = 0, chatTimer = null, authMode = "login";
+let picked = []; // {dataUrl, b64}
+let pickedStyle = "";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(msg, ms = 2400) {
+function toast(msg, ms = 2600) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms);
 }
@@ -279,32 +583,89 @@ function fmtTime(iso) {
   if (diff < 86400) return Math.floor(diff / 3600) + " 小时前";
   return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 }
-const lvBadge = (a) => `<span class="lv ${a.level >= 7 ? "high" : ""}">Lv.${a.level} ${esc(a.title)}</span>`;
+const lvBadge = (a) => `<span class="lv ${a.level >= 7 ? "high" : ""}">${icon(a.level >= 10 ? "crown" : "sparkles")}Lv.${a.level} ${esc(a.title)}</span>`;
+function avatarHtml(a, cls = "ava") {
+  const inner = a.avatar_image_id
+    ? `<div class="${cls}"><img src="/api/images/${a.avatar_image_id}" alt="" loading="lazy"></div>`
+    : `<div class="${cls} ${esc(a.avatar_style || "c0")}">${esc([...(a.nickname || a.username || "?")][0] || "?")}</div>`;
+  return a.frame_id
+    ? `<span class="ava-wrap frame-${esc(a.frame_id)}">${inner}<i class="frame-fx"></i></span>`
+    : inner;
+}
+const nameHtml = (a) => a.name_fx_id
+  ? `<span class="nfx nfx-${esc(a.name_fx_id)}">${esc(a.nickname)}</span>` : esc(a.nickname);
 function authorHead(a, iso, extra = "") {
-  return `<div class="post-head"><div class="ava">${esc(a.avatar_emoji)}</div>
-    <div><div class="name">${esc(a.nickname)} ${lvBadge(a)}</div>
+  return `<div class="post-head">${avatarHtml(a)}
+    <div><div class="name">${nameHtml(a)} ${lvBadge(a)}</div>
     <div class="time">${fmtTime(iso)}</div></div>${extra}</div>`;
 }
 function handleXp(r) {
-  if (r.user) { me = r.user; renderHeadMe(); if (currentView === "me") renderMe(); }
+  if (r.user) { me = { ...r.user, coins: r.coins ?? me?.coins ?? 0 }; renderHeadMe(); if (currentView === "me") renderMe(); }
   if (r.leveledUp) {
-    $("levelup-title").textContent = `升级啦！Lv.${r.user.level}`;
-    $("levelup-sub").textContent = `新称号「${r.user.title}」，继续聊，冲下一级！`;
+    $("levelup-title").textContent = `升级啦 · Lv.${r.user.level}`;
+    $("levelup-sub").textContent = `新称号「${r.user.title}」，继续聊，冲下一级`;
     $("levelup").classList.add("show");
-  } else if (r.gained > 0) toast(`+${r.gained} 经验 ⭐`);
+  } else if (r.gained > 0 || r.coinsGained > 0)
+    toast([r.gained > 0 ? `+${r.gained} 经验` : "", r.coinsGained > 0 ? `+${r.coinsGained} 金币` : ""].filter(Boolean).join(" · "));
 }
 function requireLogin() {
   if (me) return true;
   $("auth-overlay").classList.add("show");
   return false;
 }
+const skeleton = (n = 3) => Array.from({length: n}, () => `
+  <div class="skel"><div style="display:flex;gap:11px;align-items:center">
+    <div class="bar" style="width:42px;height:42px;border-radius:50%"></div>
+    <div style="flex:1"><div class="bar" style="width:38%;height:14px"></div>
+    <div class="bar" style="width:22%;height:11px;margin-top:7px"></div></div></div>
+    <div class="bar" style="height:14px;margin-top:16px"></div>
+    <div class="bar" style="height:14px;margin-top:8px;width:82%"></div>
+    <div class="bar" style="height:14px;margin-top:8px;width:56%"></div></div>`).join("");
+const emptyHtml = (ic, title, sub) =>
+  `<div class="empty"><div class="ic-wrap">${icon(ic)}</div><b>${title}</b><br>${sub}</div>`;
 
-/* ---------- 顶部与导航 ---------- */
+/* 图片压缩：长边 1280、JPEG 0.8；头像方形 256 */
+function compressImage(file, { maxSide = 1280, square = false, quality = 0.8 } = {}) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (square) {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        canvas.width = canvas.height = Math.min(256, side);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+          0, 0, canvas.width, canvas.height);
+      } else {
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+      let q = quality, dataUrl = canvas.toDataURL("image/jpeg", q);
+      while (dataUrl.length > 400000 && q > 0.45) { q -= 0.12; dataUrl = canvas.toDataURL("image/jpeg", q); }
+      if (dataUrl.length > 420000) return reject(new Error("这张图太大了，换张小一点的"));
+      resolve(dataUrl);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("这张图读不出来，换一张试试")); };
+    img.src = url;
+  });
+}
+
+/* 顶栏与导航 */
 function renderHeadMe() {
   $("head-me").innerHTML = me
-    ? `<button class="me-chip" onclick="switchView('me')"><span class="ava">${esc(me.avatar_emoji)}</span>Lv.${me.level}</button>`
+    ? `<button class="me-chip" onclick="switchView('me')">${avatarHtml(me, "ava")}Lv.${me.level}</button>
+       <button class="coin-chip" style="margin-left:8px" onclick="switchView('me')">${icon("coins")}${me.coins ?? 0}</button>`
     : `<button class="btn btn-primary" style="padding:8px 18px" onclick="document.getElementById('auth-overlay').classList.add('show')">登录</button>`;
-  $("composer-hint").textContent = me ? "发帖 +10 经验" : "登录后就能发帖涨经验";
+  const chipAva = $("head-me").querySelector(".ava");
+  if (chipAva) { chipAva.style.width = "28px"; chipAva.style.height = "28px"; chipAva.style.fontSize = "12px"; }
+  $("composer-hint").innerHTML = me
+    ? `${icon("sparkles")}发帖 +10 经验 · 最多 ${MAX_IMGS} 张图`
+    : `${icon("sparkles")}登录后就能发帖涨经验`;
 }
 function switchView(v) {
   currentView = v;
@@ -314,80 +675,128 @@ function switchView(v) {
     b.classList.toggle("on", b.dataset.view === v || (v === "post" && b.dataset.view === "feed")));
   clearInterval(chatTimer);
   if (v === "chat") { loadChat(true); chatTimer = setInterval(() => loadChat(false), 4000); }
-  if (v === "me") { renderMe(); loadRank(); loadMyPosts(); }
+  if (v === "me") { renderMe(); loadWallet(); loadShop(); loadBadges(); loadRank(); loadMyPosts(); }
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll("nav.tabbar button").forEach((b) =>
   b.addEventListener("click", () => switchView(b.dataset.view)));
 
-/* ---------- 广场 ---------- */
+/* 广场 */
+function postImgs(p) {
+  const ids = p.image_ids || [];
+  if (!ids.length) return "";
+  return `<div class="post-imgs n${Math.min(ids.length, 6)}">${ids.map((id) =>
+    `<figure onclick="openLightbox(${id},event)"><img src="/api/images/${id}" alt="帖子图片" loading="lazy"></figure>`).join("")}</div>`;
+}
 function postCard(p) {
   const mine = me && p.author.id === me.id;
-  return `<article class="card">
-    ${authorHead(p.author, p.created_at, mine ? `<button class="del" onclick="deletePost(${p.id},event)">删除</button>` : "")}
+  return `<article class="card ${p.author.bg_id ? "post-theme bg-" + esc(p.author.bg_id) : ""}">
+    ${authorHead(p.author, p.created_at, mine ? `<button class="del" title="删除" onclick="deletePost(${p.id},event)">${icon("trash-2")}</button>` : "")}
     <div onclick="openPost(${p.id})" style="cursor:pointer">
       ${p.title ? `<div class="post-title">${esc(p.title)}</div>` : ""}
-      <div class="post-body">${esc(p.body)}</div>
+      ${p.body ? `<div class="post-body">${esc(p.body)}</div>` : ""}
     </div>
+    ${postImgs(p)}
     <div class="post-actions">
       <button class="act ${p.liked ? "liked" : ""}" onclick="toggleLike(${p.id},this)">
-        <span class="heart">${p.liked ? "❤️" : "🤍"}</span><span class="n">${p.like_count}</span></button>
-      <button class="act" onclick="openPost(${p.id})">💬 ${p.comment_count}</button>
+        ${icon("heart")}<span class="n">${p.like_count}</span></button>
+      <button class="act" onclick="openPost(${p.id})">${icon("message-circle")}${p.comment_count}</button>
+      <button class="act ${p.tip_total ? "tipped" : ""}" onclick="openTip(${p.id},'${esc(p.author.nickname)}',${p.author.id})">
+        ${icon("gift")}${p.tip_total ? p.tip_total + " 金币 · " + p.tip_count + " 人打赏" : "打赏"}</button>
     </div></article>`;
 }
 async function loadFeed(reset = true) {
+  if (reset) $("post-list").innerHTML = skeleton(3);
   try {
     const data = await api("/api/posts?limit=20" + (reset ? "" : "&before=" + feedBefore));
     if (reset) $("post-list").innerHTML = "";
     if (reset && !data.posts.length)
-      $("post-list").innerHTML = `<div class="empty"><span class="big">🌱</span>广场还空着<br>发第一帖，抢个沙发吧</div>`;
+      $("post-list").innerHTML = emptyHtml("inbox", "广场还空着", "发第一帖，抢个沙发吧");
     $("post-list").insertAdjacentHTML("beforeend", data.posts.map(postCard).join(""));
     if (data.posts.length) feedBefore = data.posts[data.posts.length - 1].id;
     $("load-more").classList.toggle("hidden", !data.hasMore);
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (reset) $("post-list").innerHTML = emptyHtml("inbox", "加载失败", esc(e.message)); else toast(e.message); }
 }
 $("load-more").addEventListener("click", () => loadFeed(false));
+
+/* 选图 */
+function renderPicks() {
+  $("pick-grid").innerHTML = picked.map((p, i) => `
+    <div class="pick"><img src="${p.dataUrl}" alt="">
+      <button type="button" onclick="removePick(${i})">${icon("x")}</button></div>`).join("");
+}
+function removePick(i) { picked.splice(i, 1); renderPicks(); }
+$("add-img-btn").addEventListener("click", () => {
+  if (!requireLogin()) return;
+  if (picked.length >= MAX_IMGS) return toast(`最多 ${MAX_IMGS} 张图`);
+  $("post-file").click();
+});
+$("post-file").addEventListener("change", async (e) => {
+  const files = [...e.target.files].slice(0, MAX_IMGS - picked.length);
+  e.target.value = "";
+  for (const f of files) {
+    if (!f.type.startsWith("image/")) { toast("只能选图片"); continue; }
+    try {
+      const dataUrl = await compressImage(f);
+      picked.push({ dataUrl, b64: dataUrl.split(",")[1] });
+      renderPicks();
+    } catch (err) { toast(err.message); }
+  }
+});
 $("post-submit").addEventListener("click", async () => {
   if (!requireLogin()) return;
   const title = $("post-title").value.trim(), body = $("post-body").value.trim();
-  if (!body) return toast("写点内容再发吧");
-  $("post-submit").disabled = true;
+  if (!body && !picked.length) return toast("写点内容或加张图片再发");
+  const btn = $("post-submit"); btn.disabled = true;
+  const oldHtml = btn.innerHTML;
   try {
-    const r = await api("/api/posts", { method: "POST", body: { title, body } });
-    $("post-title").value = ""; $("post-body").value = "";
+    const imageIds = [];
+    for (let i = 0; i < picked.length; i++) {
+      btn.innerHTML = `${icon("loader", "ic spin")}上传图片 ${i + 1}/${picked.length}`;
+      imageIds.push((await api("/api/images", { method: "POST", body: { data: picked[i].b64 } })).id);
+    }
+    btn.innerHTML = `${icon("loader", "ic spin")}发布中`;
+    const r = await api("/api/posts", { method: "POST", body: { title, body, image_ids: imageIds } });
+    $("post-title").value = ""; $("post-body").value = ""; picked = []; renderPicks();
     handleXp(r); loadFeed(true);
   } catch (e) { toast(e.message); }
-  $("post-submit").disabled = false;
+  btn.innerHTML = oldHtml; btn.disabled = false;
 });
 async function toggleLike(id, btn) {
   if (!requireLogin()) return;
   try {
     const r = await api(`/api/posts/${id}/like`, { method: "POST" });
     btn.classList.toggle("liked", r.liked);
-    btn.querySelector(".heart").textContent = r.liked ? "❤️" : "🤍";
     btn.querySelector(".n").textContent = r.like_count;
   } catch (e) { toast(e.message); }
 }
 async function deletePost(id, ev) {
   ev.stopPropagation();
-  if (!confirm("删掉这帖？评论和点赞也会一起没。")) return;
-  try { await api(`/api/posts/${id}`, { method: "DELETE" }); toast("已删除"); loadFeed(true); loadMyPosts(); }
+  if (!confirm("删掉这帖？评论、点赞和图片也会一起没。")) return;
+  try { await api(`/api/posts/${id}`, { method: "DELETE" }); toast("已删除"); loadFeed(true); if (currentView === "me") loadMyPosts(); }
   catch (e) { toast(e.message); }
 }
+function openLightbox(id, ev) {
+  ev.stopPropagation();
+  $("lightbox-img").src = "/api/images/" + id;
+  $("lightbox").classList.add("show");
+}
+$("lightbox").addEventListener("click", () => $("lightbox").classList.remove("show"));
 
-/* ---------- 帖子详情 ---------- */
+/* 帖子详情 */
 async function openPost(id) {
   currentPostId = id;
+  $("post-detail").innerHTML = skeleton(1);
+  switchView("post");
   try {
     const { post, comments } = await api(`/api/posts/${id}`);
     $("post-detail").innerHTML = postCard({ ...post, comment_count: comments.length });
     $("comment-list").innerHTML = comments.length ? comments.map((c) => `
-      <div class="comment"><div class="ava">${esc(c.author.avatar_emoji)}</div>
-        <div><div class="name" style="font-size:13.5px">${esc(c.author.nickname)} ${lvBadge(c.author)}
+      <div class="comment">${avatarHtml(c.author)}
+        <div><div class="name" style="font-size:13.5px">${nameHtml(c.author)} ${lvBadge(c.author)}
           <span class="time" style="font-weight:400">${fmtTime(c.created_at)}</span></div>
         <div class="body">${esc(c.body)}</div></div></div>`).join("")
-      : `<div class="empty" style="padding:22px">还没有评论，来抢沙发 🛋️</div>`;
-    switchView("post");
+      : emptyHtml("message-circle", "还没有评论", "来抢沙发");
   } catch (e) { toast(e.message); }
 }
 $("back-btn").addEventListener("click", () => { switchView("feed"); loadFeed(true); });
@@ -403,19 +812,20 @@ $("comment-submit").addEventListener("click", async () => {
   $("comment-submit").disabled = false;
 });
 
-/* ---------- 聊天室 ---------- */
+/* 聊天室 */
 function msgHtml(m) {
   const mine = me && m.author.id === me.id;
-  return `<div class="msg ${mine ? "mine" : ""}"><div class="ava">${esc(m.author.avatar_emoji)}</div>
-    <div class="bubble-wrap"><div class="who">${esc(m.author.nickname)} ${lvBadge(m.author)}<span>${fmtTime(m.created_at)}</span></div>
+  return `<div class="msg ${mine ? "mine" : ""}">${avatarHtml(m.author)}
+    <div class="bubble-wrap"><div class="who">${nameHtml(m.author)} ${lvBadge(m.author)}<span>${fmtTime(m.created_at)}</span></div>
     <div class="bubble">${esc(m.body)}</div></div></div>`;
 }
 async function loadChat(reset) {
+  if (reset) $("chat-list").innerHTML = skeleton(2);
   try {
     const { messages } = await api("/api/chat" + (reset ? "" : "?after=" + chatAfter));
     if (reset) {
       $("chat-list").innerHTML = messages.length ? messages.map(msgHtml).join("")
-        : `<div class="empty"><span class="big">👋</span>聊天室静悄悄<br>发第一条消息热热场</div>`;
+        : emptyHtml("messages-square", "聊天室静悄悄", "发第一条消息热热场");
     } else if (messages.length) {
       const empty = $("chat-list").querySelector(".empty"); if (empty) empty.remove();
       $("chat-list").insertAdjacentHTML("beforeend", messages.map(msgHtml).join(""));
@@ -440,59 +850,91 @@ async function sendChat() {
 $("chat-send").addEventListener("click", sendChat);
 $("chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
-/* ---------- 我的 ---------- */
+/* 我的 */
 function renderMe() {
   if (!me) {
-    $("me-area").innerHTML = `<div class="card empty"><span class="big">⭐</span>
-      登录后这里是你的主页<br>等级、经验、帖子都在这<br><br>
-      <button class="btn btn-primary" onclick="document.getElementById('auth-overlay').classList.add('show')">登录 / 注册</button></div>`;
+    $("me-area").innerHTML = `<div class="card">${emptyHtml("circle-user-round", "还没登录",
+      `登录后这里是你的主页，等级、经验、帖子都在这<br><br>
+       <button class="btn btn-primary" onclick="document.getElementById('auth-overlay').classList.add('show')">登录 / 注册</button>`)}</div>`;
     $("my-posts").innerHTML = "";
     return;
   }
   const pct = Math.round(me.progress * 100);
+  const styles = ["c0","c1","c2","c3","c4","c5","c6","c7"];
+  const initial = esc([...(me.nickname || "?")][0] || "?");
   $("me-area").innerHTML = `
-    <div class="card profile-card">
-      <div class="post-head"><div class="ava">${esc(me.avatar_emoji)}</div>
-        <div><div class="name">${esc(me.nickname)} ${lvBadge(me)}</div>
+    <div class="card profile-card ${me.bg_id ? "bg-" + esc(me.bg_id) : ""}">
+      <span class="flame-bg">${icon("flame")}</span>
+      <div class="post-head">${avatarHtml(me)}
+        <div><div class="name">${nameHtml(me)} ${lvBadge(me)}</div>
         <div class="time">@${esc(me.username)} · ${new Date(me.created_at).toLocaleDateString("zh-CN")} 加入</div></div></div>
       <div class="xp-bar"><i style="width:${pct}%"></i></div>
-      <div class="xp-text">${me.nextXp ? `经验 ${me.xp} / ${me.nextXp}，还差 ${me.nextXp - me.xp} 升 Lv.${me.level + 1}` : `经验 ${me.xp}，已满级，传奇夜行者本者 🏆`}</div>
+      <div class="xp-text">${me.nextXp ? `经验 ${me.xp} / ${me.nextXp}，还差 ${me.nextXp - me.xp} 升 Lv.${me.level + 1}` : `经验 ${me.xp}，已满级，传奇夜行者本者`}</div>
     </div>
     <div class="card">
-      <div style="font-weight:800;margin-bottom:4px">改昵称和头像</div>
+      <div style="font-weight:800">头像</div>
+      <div class="ava-edit" style="margin-top:14px">${avatarHtml(me)}
+        <div class="ops">
+          <button class="link-btn" id="avatar-upload-btn">${icon("camera")}${me.avatar_image_id ? "更换照片头像" : "上传照片头像"}</button>
+          ${me.avatar_image_id ? `<button class="link-btn danger" id="avatar-remove-btn">${icon("trash-2")}删除照片，恢复默认</button>` : ""}
+        </div></div>
+      <label class="form-label">默认头像颜色（没照片时显示昵称首字）</label>
+      <div class="style-row">${styles.map((s) => `
+        <button class="ava ${s} ${(pickedStyle || me.avatar_style) === s ? "on" : ""}" data-style="${s}">${initial}
+          ${(pickedStyle || me.avatar_style) === s ? `<span class="tick">${icon("check")}</span>` : ""}</button>`).join("")}</div>
+      <label class="form-label">昵称</label>
       <input id="nick-input" class="field" maxlength="20" value="${esc(me.nickname)}">
-      <div class="emoji-row">${EMOJIS.map((e) =>
-        `<button class="${e === me.avatar_emoji ? "on" : ""}" onclick="pickEmoji(this,'${e}')">${e}</button>`).join("")}</div>
+      <div style="height:16px"></div>
       <button class="btn btn-primary btn-block" id="profile-save">保存</button>
-      <button class="btn btn-block" id="logout-btn" style="margin-top:8px;color:#c0392b">退出登录</button>
+      <button class="btn btn-block" id="logout-btn" style="margin-top:8px;color:#c0392b">${icon("log-out")}退出登录</button>
     </div>`;
+  $("avatar-upload-btn").addEventListener("click", () => $("avatar-file").click());
+  const rm = $("avatar-remove-btn");
+  if (rm) rm.addEventListener("click", async () => {
+    if (!confirm("删掉照片头像，恢复默认？")) return;
+    try {
+      me = (await api("/api/me/avatar", { method: "POST", body: { image_id: null } })).user;
+      renderHeadMe(); renderMe(); toast("已恢复默认头像");
+    } catch (e) { toast(e.message); }
+  });
+  document.querySelectorAll(".style-row button").forEach((b) =>
+    b.addEventListener("click", () => { pickedStyle = b.dataset.style; renderMe(); }));
   $("profile-save").addEventListener("click", async () => {
     try {
       const r = await api("/api/me", { method: "PATCH",
-        body: { nickname: $("nick-input").value.trim(), avatar_emoji: pickedEmoji || me.avatar_emoji } });
-      me = r.user; pickedEmoji = ""; renderHeadMe(); renderMe(); toast("保存好啦 ✨");
+        body: { nickname: $("nick-input").value.trim(), avatar_style: pickedStyle || me.avatar_style } });
+      me = r.user; pickedStyle = ""; renderHeadMe(); renderMe(); toast("保存好啦");
     } catch (e) { toast(e.message); }
   });
   $("logout-btn").addEventListener("click", async () => {
     try { await api("/api/logout", { method: "POST" }); } catch {}
     token = ""; me = null; localStorage.removeItem("yh_token");
-    renderHeadMe(); renderMe(); loadFeed(true); toast("已退出，下次见 👋");
+    renderHeadMe(); renderMe(); loadFeed(true); toast("已退出，下次见");
   });
 }
-let pickedEmoji = "";
-function pickEmoji(btn, e) {
-  pickedEmoji = e;
-  btn.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
-}
+$("avatar-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  if (!f.type.startsWith("image/")) return toast("只能选图片");
+  toast("正在处理头像…", 6000);
+  try {
+    const dataUrl = await compressImage(f, { square: true, quality: 0.85 });
+    const up = await api("/api/images", { method: "POST", body: { data: dataUrl.split(",")[1] } });
+    me = (await api("/api/me/avatar", { method: "POST", body: { image_id: up.id } })).user;
+    renderHeadMe(); renderMe(); toast("头像换好啦");
+  } catch (err) { toast(err.message); }
+});
 async function loadRank() {
+  $("rank-list").innerHTML = skeleton(1).replace('class="skel"', 'style="box-shadow:none;border:none;margin:0;padding:2px"');
   try {
     const { users } = await api("/api/leaderboard");
     $("rank-list").innerHTML = users.length ? users.map((u, i) => `
-      <div class="rank-row"><div class="rank-no">${["🥇","🥈","🥉"][i] || i + 1}</div>
-        <div class="ava" style="width:38px;height:38px;font-size:20px">${esc(u.avatar_emoji)}</div>
-        <div class="grow"><div class="name" style="font-size:14.5px">${esc(u.nickname)} ${lvBadge(u)}</div></div>
-        <div class="rank-xp">${u.xp} 经验</div></div>`).join("")
-      : `<div class="empty">还没人上榜，等你来</div>`;
+      <div class="rank-row ${i < 3 ? "top" + (i + 1) : ""}">
+        <div class="rank-no">${i < 3 ? icon("crown") : i + 1}</div>
+        ${avatarHtml(u)}
+        <div class="grow"><div class="name" style="font-size:14.5px">${nameHtml(u)} ${lvBadge(u)}</div></div>
+        <div class="rank-xp">${u.xp}<small>经验</small></div></div>`).join("")
+      : emptyHtml("trophy", "还没人上榜", "等你来");
   } catch (e) { toast(e.message); }
 }
 async function loadMyPosts() {
@@ -500,11 +942,160 @@ async function loadMyPosts() {
   try {
     const { posts } = await api("/api/me/posts");
     $("my-posts").innerHTML = posts.length ? posts.map(postCard).join("")
-      : `<div class="empty"><span class="big">📝</span>还没发过帖<br>去广场发第一帖吧</div>`;
+      : emptyHtml("pen-line", "还没发过帖", "去广场发第一帖吧");
   } catch (e) { toast(e.message); }
 }
 
-/* ---------- 登录注册 ---------- */
+
+/* 金币钱包 / 签到 / 流水 */
+const KIND_NAMES = { welcome:"启动金币", post:"发帖奖励", comment:"评论奖励", chat:"聊天奖励",
+  like_received:"被点赞奖励", checkin:"每日签到", buy:"购买装饰", tip_out:"打赏支出", tip_in:"收到打赏" };
+async function loadWallet() {
+  if (!me) { $("wallet-area").innerHTML = ""; return; }
+  try {
+    const d = await api("/api/me/coins");
+    me.coins = d.coins; renderHeadMe();
+    $("wallet-area").innerHTML = `
+      <div class="section-title">${icon("wallet")}我的金币</div>
+      <div class="card">
+        <div class="wallet-card">
+          <div class="coin-big">${icon("coins")}</div>
+          <div style="flex:1"><div class="bal">${d.coins} <small>金币</small></div>
+            <div class="time">${d.checkedInToday ? `今日已签到 · 连签 ${d.streak} 天` : "今日还没签到"}</div></div>
+          <button class="btn ${d.checkedInToday ? "btn-ghost" : "btn-primary"}" id="checkin-btn" ${d.checkedInToday ? "disabled" : ""}>
+            ${icon("calendar-check")}${d.checkedInToday ? "已签到" : "签到领币"}</button>
+        </div>
+        <label class="form-label">怎么赚金币</label>
+        <div class="rules-grid">
+          <span>${icon("pen-line")}发帖 +20（每日上限 100）</span>
+          <span>${icon("message-circle")}评论 +5（每日上限 50）</span>
+          <span>${icon("messages-square")}聊天 +2（每日上限 40）</span>
+          <span>${icon("heart")}被点赞 +1（每日上限 50）</span>
+          <span>${icon("calendar-check")}签到 +30 起，连签递增至 +80</span>
+          <span>${icon("gift")}打赏别人 / 被打赏</span>
+        </div>
+        <label class="form-label">金币流水</label>
+        <div>${d.ledger.length ? d.ledger.map((l) => `
+          <div class="ledger-row"><span class="grow">${esc(l.note || KIND_NAMES[l.kind] || l.kind)}
+            <span class="time" style="display:block">${fmtTime(l.created_at)}</span></span>
+            <span class="delta ${l.delta >= 0 ? "plus" : "minus"}">${l.delta >= 0 ? "+" : ""}${l.delta}</span></div>`).join("")
+          : `<div class="empty" style="padding:20px">还没有流水</div>`}</div>
+      </div>`;
+    const btn = $("checkin-btn");
+    if (btn && !d.checkedInToday) btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        const r = await api("/api/checkin", { method: "POST" });
+        me.coins = r.coins; toast(`签到成功 +${r.reward} 金币 · 连签 ${r.streak} 天`);
+        renderHeadMe(); loadWallet(); loadShop();
+      } catch (e) { toast(e.message); btn.disabled = false; }
+    });
+  } catch (e) { toast(e.message); }
+}
+
+/* 装饰商城 */
+let shopData = null, shopTab = "frame";
+const SHOP_TABS = [["frame","头像框","sparkles"],["name","名字特效","pen-line"],["bg","资料背景","palette"]];
+function shopPreview(item) {
+  const sample = { nickname: me?.nickname || "夜", username: "ye", avatar_style: me?.avatar_style || "c0",
+    avatar_image_id: me?.avatar_image_id || null };
+  if (item.cat === "frame")
+    return `<div class="preview dark">${avatarHtml({ ...sample, frame_id: item.id })}</div>`;
+  if (item.cat === "name")
+    return `<div class="preview light"><span class="nfx nfx-${item.id}" style="font-size:19px">${esc(sample.nickname)}</span></div>`;
+  return `<div class="preview bg-${item.id}"></div>`;
+}
+async function loadShop() {
+  if (!me) { $("shop-area").innerHTML = ""; return; }
+  try {
+    shopData = await api("/api/shop");
+    me.coins = shopData.coins;
+    renderShop();
+  } catch (e) { toast(e.message); }
+}
+function renderShop() {
+  if (!shopData) return;
+  const items = shopData.items.filter((i) => i.cat === shopTab);
+  $("shop-area").innerHTML = `
+    <div class="section-title">${icon("palette")}装饰商城</div>
+    <p class="section-sub">金币购买，装备后全站生效 · 余额 ${shopData.coins} 金币</p>
+    <div class="shop-tabs">${SHOP_TABS.map(([cat, label, ic]) =>
+      `<button class="${shopTab === cat ? "on" : ""}" onclick="shopTab='${cat}';renderShop()">${icon(ic)}${label}</button>`).join("")}</div>
+    <div class="shop-grid">${items.map((item) => {
+      const owned = shopData.owned.includes(item.id);
+      const equipped = shopData.equipped[item.cat] === item.id;
+      return `<div class="shop-item">${shopPreview(item)}
+        <h4>${esc(item.name)}</h4><p>${esc(item.desc)}</p>
+        <div class="price">${icon("coins")}${item.price}</div>
+        ${equipped
+          ? `<button class="btn btn-equipped" onclick="equipItem('${item.cat}',null)">${icon("check")}已装备 · 卸下</button>`
+          : owned
+            ? `<button class="btn btn-owned" onclick="equipItem('${item.cat}','${item.id}')">已拥有 · 装备</button>`
+            : `<button class="btn btn-primary" onclick="buyItem('${item.id}')">购买</button>`}
+      </div>`; }).join("")}</div>`;
+}
+async function buyItem(id) {
+  try {
+    const r = await api("/api/shop/buy", { method: "POST", body: { item_id: id } });
+    me.coins = r.coins; toast(`买好「${r.item.name}」，点装备穿上`);
+    renderHeadMe(); loadShop(); loadWallet();
+  } catch (e) { toast(e.message); }
+}
+async function equipItem(cat, id) {
+  try {
+    const r = await api("/api/shop/equip", { method: "POST", body: { category: cat, item_id: id } });
+    me = r.user; renderHeadMe(); renderMe(); loadShop();
+    toast(id ? "装备好啦，全站生效" : "已卸下");
+  } catch (e) { toast(e.message); }
+}
+async function loadBadges() {
+  if (!me) { $("badge-area").innerHTML = ""; return; }
+  try {
+    const { badges } = await api("/api/me/badges");
+    $("badge-area").innerHTML = `
+      <div class="section-title">${icon("medal")}我的徽章</div>
+      <div class="card"><div class="badge-grid">${badges.map((b) => `
+        <div class="badge-item ${b.earned ? "" : "locked"}">
+          <div class="medal">${icon(b.icon)}</div><b>${esc(b.name)}</b><span>${esc(b.desc)}</span>
+        </div>`).join("")}</div></div>`;
+  } catch (e) { toast(e.message); }
+}
+
+/* 打赏 */
+let tipPostId = null, tipAmount = 50;
+function openTip(postId, authorName, authorId) {
+  if (!requireLogin()) return;
+  if (me.id === authorId) return toast("不能给自己打赏");
+  tipPostId = postId; tipAmount = 50;
+  $("tip-sub").textContent = `打赏给 ${authorName} · 我的余额 ${me.coins ?? 0} 金币`;
+  $("tip-custom").value = "";
+  $("tip-amounts").innerHTML = [10, 50, 100].map((n) =>
+    `<button class="${n === tipAmount ? "on" : ""}" onclick="pickTip(${n},this)">${icon("coins")}${n}</button>`).join("");
+  $("tip-overlay").classList.add("show");
+}
+function pickTip(n, btn) {
+  tipAmount = n; $("tip-custom").value = "";
+  btn.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+}
+$("tip-close").addEventListener("click", () => $("tip-overlay").classList.remove("show"));
+$("tip-overlay").addEventListener("click", (e) => { if (e.target === $("tip-overlay")) $("tip-overlay").classList.remove("show"); });
+$("tip-confirm").addEventListener("click", async () => {
+  const custom = parseInt($("tip-custom").value, 10);
+  const amount = Number.isInteger(custom) && custom > 0 ? custom : tipAmount;
+  $("tip-confirm").disabled = true;
+  try {
+    const r = await api(`/api/posts/${tipPostId}/tip`, { method: "POST", body: { amount } });
+    me.coins = r.coins; renderHeadMe();
+    $("tip-overlay").classList.remove("show");
+    toast(`打赏成功 ${amount} 金币`);
+    if (currentView === "feed") loadFeed(true);
+    if (currentView === "post") openPost(currentPostId);
+    if (currentView === "me") { loadWallet(); loadMyPosts(); }
+  } catch (e) { toast(e.message); }
+  $("tip-confirm").disabled = false;
+});
+
+/* 登录注册 */
 function setAuthMode(mode) {
   authMode = mode;
   $("seg-login").classList.toggle("on", mode === "login");
@@ -525,17 +1116,17 @@ $("auth-submit").addEventListener("click", async () => {
     token = r.token; me = r.user; localStorage.setItem("yh_token", token);
     $("auth-overlay").classList.remove("show");
     renderHeadMe(); loadFeed(true);
-    toast(authMode === "register" ? `欢迎来到夜火广场，${me.nickname} 🎉` : `回来啦，${me.nickname} 👋`);
-    if (currentView === "me") { renderMe(); loadMyPosts(); }
+    toast(authMode === "register" ? `欢迎来到夜火广场，${me.nickname}` : `回来啦，${me.nickname}`);
+    if (currentView === "me") { renderMe(); loadWallet(); loadShop(); loadBadges(); loadMyPosts(); }
     if (currentView === "chat") loadChat(true);
   } catch (e) { toast(e.message); }
   $("auth-submit").disabled = false;
 });
 $("auth-password").addEventListener("keydown", (e) => { if (e.key === "Enter") $("auth-submit").click(); });
 
-/* ---------- 启动 ---------- */
 (async () => {
   renderHeadMe();
+  $("post-list").innerHTML = skeleton(3);
   if (token) {
     try { me = (await api("/api/me")).user; renderHeadMe(); }
     catch { token = ""; localStorage.removeItem("yh_token"); }

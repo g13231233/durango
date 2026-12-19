@@ -28,7 +28,7 @@ let pass = 0, fail = 0;
 const check = (name, cond) => { cond ? pass++ : fail++; console.log(cond ? "✓" : "✗", name); };
 
 const reg = await call("POST", "/api/register", { username: "测试员", password: "password123" });
-check("注册 201 + token", reg.status === 201 && !!reg.data.token && reg.data.user.level === 1);
+check("注册 201 + token + 启动金币100", reg.status === 201 && !!reg.data.token && reg.data.user.level === 1 && reg.data.user.coins === 100);
 const dup = await call("POST", "/api/register", { username: "测试员", password: "password123" });
 check("重名拒绝 409", dup.status === 409);
 const bad = await call("POST", "/api/login", { username: "测试员", password: "wrongwrong" });
@@ -37,7 +37,7 @@ const login = await call("POST", "/api/login", { username: "测试员", password
 check("登录成功", login.status === 200);
 const tk = login.data.token;
 const post = await call("POST", "/api/posts", { title: "第一帖", body: "大家好" }, tk);
-check("发帖 +10 经验", post.status === 201 && post.data.gained === 10 && post.data.user.xp === 10);
+check("发帖 +10 经验 +20 金币", post.status === 201 && post.data.gained === 10 && post.data.coinsGained === 20 && post.data.coins === 120);
 const feed = await call("GET", "/api/posts", null, tk);
 check("帖子流有帖+作者等级", feed.data.posts.length === 1 && feed.data.posts[0].author.level === 1);
 const cmt = await call("POST", `/api/posts/${post.data.id}/comments`, { body: "沙发" }, tk);
@@ -52,8 +52,33 @@ const like1 = await call("POST", `/api/posts/${post.data.id}/like`, {}, tk);
 const like2 = await call("POST", `/api/posts/${post.data.id}/like`, {}, tk);
 check("点赞/取消防重复", like1.data.liked === true && like1.data.like_count === 1 &&
   like2.data.liked === false && like2.data.like_count === 0);
-const prof = await call("PATCH", "/api/me", { nickname: "夜猫本猫", avatar_emoji: "🐱" }, tk);
-check("改昵称头像", prof.data.user.nickname === "夜猫本猫" && prof.data.user.avatar_emoji === "🐱");
+const prof = await call("PATCH", "/api/me", { nickname: "夜猫本猫", avatar_style: "c3" }, tk);
+check("改昵称+色块头像", prof.data.user.nickname === "夜猫本猫" && prof.data.user.avatar_style === "c3");
+// 图片：1x1 JPEG base64
+const jpg = "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==";
+const upImg = await call("POST", "/api/images", { data: jpg }, tk);
+check("上传图片", upImg.status === 201 && !!upImg.data.id);
+const badImg = await call("POST", "/api/images", { data: Buffer.from("not an image").toString("base64") }, tk);
+check("假图片拒绝", badImg.status === 400);
+db.prepare("UPDATE posts SET created_at='2020-01-01T00:00:00Z'").run();
+const imgPost = await call("POST", "/api/posts", { title: "", body: "带图帖", image_ids: [upImg.data.id] }, tk);
+check("发带图帖", imgPost.status === 201);
+const feed2 = await call("GET", "/api/posts", null, tk);
+check("帖子流带图片id", feed2.data.posts[0].image_ids?.[0] === upImg.data.id);
+const imgRes = await worker.fetch(new Request("http://x/api/images/" + upImg.data.id), env);
+check("图片输出+缓存头", imgRes.status === 200 && imgRes.headers.get("content-type") === "image/jpeg" && (imgRes.headers.get("cache-control")||"").includes("immutable"));
+// 照片头像
+const avUp = await call("POST", "/api/images", { data: jpg }, tk);
+const avSet = await call("POST", "/api/me/avatar", { image_id: avUp.data.id }, tk);
+check("设照片头像", avSet.data.user.avatar_image_id === avUp.data.id);
+const feed3 = await call("GET", "/api/posts", null, tk);
+check("帖子作者带照片头像", feed3.data.posts[0].author.avatar_image_id === avUp.data.id);
+const avDel = await call("POST", "/api/me/avatar", { image_id: null }, tk);
+check("删头像恢复默认", avDel.data.user.avatar_image_id === null);
+// 删帖连图片一起删
+const delPost = await call("DELETE", `/api/posts/${imgPost.data.id}`, null, tk);
+const imgGone = await worker.fetch(new Request("http://x/api/images/" + upImg.data.id), env);
+check("删帖图片一并删", delPost.status === 200 && imgGone.status === 404);
 // 升级：直接给经验到 19，再评论 +5 跨过 Lv2 门槛 20
 db.prepare("UPDATE users SET xp=19").run();
 db.prepare("UPDATE comments SET created_at='2020-01-01T00:00:00Z'").run();
@@ -61,6 +86,38 @@ const up = await call("POST", `/api/posts/${post.data.id}/comments`, { body: "�
 check("升级提示 Lv2", up.data.leveledUp === true && up.data.user.level === 2 && up.data.user.title === "冒泡选手");
 const rank = await call("GET", "/api/leaderboard");
 check("排行榜", rank.data.users.length === 1);
+// 金币经济
+const checkin1 = await call("POST", "/api/checkin", {}, tk);
+check("签到 +30", checkin1.status === 200 && checkin1.data.reward === 30 && checkin1.data.streak === 1);
+const checkin2 = await call("POST", "/api/checkin", {}, tk);
+check("重复签到拒绝", checkin2.status === 409);
+const shop = await call("GET", "/api/shop", null, tk);
+check("商城目录", shop.data.items.length >= 12 && shop.data.coins > 0);
+db.prepare("UPDATE users SET coins=coins+500 WHERE username='测试员'").run();
+const shop2 = await call("GET", "/api/shop", null, tk);
+const buy = await call("POST", "/api/shop/buy", { item_id: "frame-minimal" }, tk);
+check("买头像框扣币", buy.status === 200 && buy.data.coins === shop2.data.coins - 200);
+const buyDup = await call("POST", "/api/shop/buy", { item_id: "frame-minimal" }, tk);
+check("重复购买拒绝", buyDup.status === 409);
+const buyPoor = await call("POST", "/api/shop/buy", { item_id: "frame-star" }, tk);
+check("金币不够拒绝", buyPoor.status === 400);
+const equip = await call("POST", "/api/shop/equip", { category: "frame", item_id: "frame-minimal" }, tk);
+check("装备头像框", equip.data.user.frame_id === "frame-minimal");
+const selfTip = await call("POST", `/api/posts/${post.data.id}/tip`, { amount: 10 }, tk);
+check("给自己打赏拒绝", selfTip.status === 400);
+const reg2 = await call("POST", "/api/register", { username: "打赏员", password: "password123" });
+const tk2 = reg2.data.token;
+const tip = await call("POST", `/api/posts/${post.data.id}/tip`, { amount: 50 }, tk2);
+check("打赏转账", tip.status === 200 && tip.data.coins === 50 && tip.data.tip_total === 50 && tip.data.tip_count === 1);
+const authorCoins = await call("GET", "/api/me/coins", null, tk);
+check("作者收到打赏+流水", authorCoins.data.ledger.some(l => l.kind === "tip_in" && l.delta === 50));
+const likeCoin = await call("POST", `/api/posts/${post.data.id}/like`, {}, tk2);
+const likeCoin2a = await call("POST", `/api/posts/${post.data.id}/like`, {}, tk2);
+const likeCoin2b = await call("POST", `/api/posts/${post.data.id}/like`, {}, tk2);
+const authorCoins2 = await call("GET", "/api/me/coins", null, tk);
+check("被赞得币只首次", authorCoins2.data.ledger.filter(l => l.kind === "like_received").length === 1);
+const badges = await call("GET", "/api/me/badges", null, tk);
+check("徽章列表", badges.data.badges.length === 8 && badges.data.badges[0].earned === true);
 const out = await call("POST", "/api/logout", {}, tk);
 const meAfter = await call("GET", "/api/me", null, tk);
 check("退出后失效", out.status === 200 && meAfter.status === 401);
