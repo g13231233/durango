@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>夜火广场 · 聊天升级小社区</title>
-<meta name="description" content="发帖、聊天、升级——年轻人的小广场">
+<title>夜火广场 · 发帖升级小社区</title>
+<meta name="description" content="发帖、评论、升级——年轻人的小广场">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%231a1712%22/%3E%3Cg%20transform%3D%22translate%283.6%203.6%29%20scale%280.7%29%22%20fill%3D%22none%22%20stroke%3D%22%23ff7a45%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203q1%204%204%206.5t3%205.5a1%201%200%200%201-14%200%205%205%200%200%201%201-3%201%201%200%200%200%205%200c0-2-1.5-3-1.5-5q0-2%202.5-4%22/%3E%3C/g%3E%3C/svg%3E">
 <!-- 图标：Lucide（ISC 许可证，https://lucide.dev），仅内联用到的 SVG -->
 <style>
 :root{
@@ -37,7 +38,16 @@ header{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.82);
 .logo{width:38px;height:38px;border-radius:11px;background:var(--ink);color:#ff8a5c;
   display:grid;place-items:center;box-shadow:var(--shadow)}
 .logo svg{width:21px;height:21px}
-.head h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.06em}
+.head h1{margin:0;font-size:21px;line-height:1.15;font-weight:900;letter-spacing:.34em;text-indent:.34em;
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;color:var(--ink)}
+.head h1 .fire{background:linear-gradient(100deg,#d63f16,#f04e23 45%,#f5833a 70%,#d63f16);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:wordmark-flow 5s ease-in-out infinite}
+@keyframes wordmark-flow{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+.head-title::after{content:"";display:block;width:52px;height:3px;border-radius:99px;margin:6px auto 0;
+  background:linear-gradient(90deg,transparent,#f04e23 30%,#f5a623 55%,#f04e23 75%,transparent);
+  background-size:200% 100%;animation:wordmark-flow 5s ease-in-out infinite;
+  box-shadow:0 2px 8px rgba(240,78,35,.45)}
 .head .sub{font-size:11.5px;color:var(--muted);margin-top:1px;letter-spacing:.14em}
 .head .spacer{flex:1}
 .me-chip{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
@@ -154,25 +164,6 @@ header{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.82);
 .section-title svg{width:18px;height:18px;color:var(--accent)}
 .section-sub{color:var(--muted);font-size:13px;margin:5px 2px 0}
 .load-more{display:flex;margin:16px auto}
-
-/* 聊天室 */
-.chat-box{display:flex;flex-direction:column;gap:16px;padding:18px 2px 8px}
-.msg{display:flex;gap:10px;align-items:flex-end;animation:rise .3s ease both}
-.msg.mine{flex-direction:row-reverse}
-.msg .ava{width:34px;height:34px;font-size:13px}
-.msg .bubble-wrap{max-width:76%}
-.msg .who{font-size:11.5px;color:var(--muted);margin:0 5px 5px;display:flex;gap:6px;align-items:center}
-.msg.mine .who{flex-direction:row-reverse}
-.bubble{background:var(--surface);border:1px solid var(--line2);border-radius:19px 19px 19px 7px;
-  padding:11px 15px;font-size:15px;line-height:1.6;word-break:break-word;box-shadow:var(--shadow)}
-.msg.mine .bubble{background:var(--ink);color:#f7f2e9;border-color:var(--ink);border-radius:19px 19px 7px 19px}
-.chat-bar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;
-  background:rgba(250,249,246,.88);backdrop-filter:blur(14px);padding:9px 0}
-.chat-bar .inner{max-width:680px;margin:0 auto;padding:0 16px;display:flex;gap:9px}
-.chat-bar input{flex:1;border:1px solid var(--line);border-radius:999px;padding:12px 18px;background:#fff;outline:none;min-width:0}
-.chat-bar input:focus{border-color:#f2b8a6}
-.chat-bar .btn{padding:11px 17px}
-.chat-pad{height:66px}
 
 /* 底部导航 */
 nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.9);
@@ -391,6 +382,47 @@ nav.tabbar button.on svg{stroke-width:2.2}
 .badge-item span{font-size:11px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
 .badge-item.locked{opacity:.45;filter:grayscale(.8)}
 
+/* 我的：功能按钮列表 */
+.menu-card{padding:6px 8px}
+.menu-item{width:100%;display:flex;align-items:center;gap:13px;padding:15px 10px;text-align:left;
+  border-bottom:1px solid var(--line2);transition:background .15s;border-radius:12px}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:var(--bg)}
+.menu-item .mi-ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;flex:none}
+.menu-item .mi-ic svg{width:20px;height:20px}
+.menu-item .mi-ic.gold{background:var(--gold-soft);color:var(--gold)}
+.menu-item .mi-main{flex:1;min-width:0}
+.menu-item .mi-name{font-weight:700;font-size:15.5px}
+.menu-item .mi-status{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-item .mi-arrow{color:#c9c2b4;display:grid;place-items:center}
+.menu-item .mi-arrow svg{width:19px;height:19px}
+.sub-head{display:flex;align-items:center;gap:6px}
+.sub-head .section-title{margin-top:14px}
+
+/* 每日签到 */
+.checkin-hero{text-align:center;padding:28px 20px 22px}
+.checkin-hero .coin-big{width:72px;height:72px;border-radius:24px;background:var(--gold-soft);color:var(--gold);
+  display:grid;place-items:center;margin:0 auto 14px}
+.checkin-hero .coin-big svg{width:37px;height:37px}
+.checkin-hero .coin-big.pop{animation:coin-pop .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes coin-pop{30%{transform:scale(1.22) rotate(-6deg)}55%{transform:scale(.94)}75%{transform:scale(1.08)}}
+.checkin-hero h3{margin:0 0 6px;font-size:20px;font-weight:800}
+.checkin-hero p{margin:0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.65}
+.ladder{display:flex;gap:6px;margin:4px 0 2px}
+.ladder div{flex:1;text-align:center;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:9px 2px}
+.ladder div b{display:block;font-size:14px;color:var(--gold)}
+.ladder div span{font-size:10.5px;color:var(--muted)}
+.ladder div.on{background:var(--gold-soft);border-color:#ecd9a8}
+.ladder div.done{opacity:.55}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal .dow{font-size:11px;color:var(--muted);font-weight:700;padding:4px 0}
+.cal .day{aspect-ratio:1;display:grid;place-items:center;border-radius:11px;font-size:13px;color:var(--ink2);
+  background:var(--bg);border:1px solid var(--line2);position:relative}
+.cal .day.blank{background:none;border:none}
+.cal .day.signed{background:var(--gold-soft);border-color:#ecd9a8;color:var(--gold);font-weight:800}
+.cal .day.today{box-shadow:0 0 0 2px var(--accent);font-weight:800}
+
 /* 打赏 */
 .tip-amounts{display:flex;gap:9px;margin:14px 0}
 .tip-amounts button{flex:1;padding:13px 0;border-radius:14px;border:1.5px solid var(--line);font-weight:800;
@@ -402,7 +434,7 @@ nav.tabbar button.on svg{stroke-width:2.2}
 </head>
 <body>
 <header><div class="wrap head">
-  <div class="head-title"><h1>夜火广场</h1></div>
+  <div class="head-title"><h1><span class="fire">夜火</span>广场</h1></div>
 </div></header>
 
 <main class="wrap">
@@ -435,26 +467,36 @@ nav.tabbar button.on svg{stroke-width:2.2}
     </div>
   </section>
 
-  <section id="view-chat" class="hidden">
-    <div class="section-title"><span data-icon="messages-square"></span>公共聊天室</div>
-    <p class="section-sub">随便聊，聊天涨经验（30 秒一次，每日上限 40）</p>
-    <div class="chat-box" id="chat-list"></div>
-    <div class="chat-pad"></div>
-    <div class="chat-bar" id="chat-bar"><div class="inner">
-      <input id="chat-input" maxlength="300" placeholder="说点什么…" autocomplete="off">
-      <button class="btn btn-primary" id="chat-send"><span data-icon="send"></span>发送</button>
-    </div></div>
-  </section>
-
   <section id="view-me" class="hidden">
     <div id="me-area"></div>
-    <div id="wallet-area"></div>
-    <div id="shop-area"></div>
-    <div id="badge-area"></div>
-    <div class="section-title"><span data-icon="trophy"></span>等级排行榜</div>
-    <div class="card" id="rank-list"></div>
+    <div id="me-menu"></div>
+  </section>
+  <section id="view-me-posts" class="hidden">
+    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
     <div class="section-title"><span data-icon="pen-line"></span>我的帖子</div>
     <div id="my-posts"></div>
+  </section>
+  <section id="view-me-coins" class="hidden">
+    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
+    <div id="wallet-area"></div>
+  </section>
+  <section id="view-me-checkin" class="hidden">
+    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
+    <div class="section-title"><span data-icon="calendar-check"></span>每日签到</div>
+    <div id="checkin-area"></div>
+  </section>
+  <section id="view-me-shop" class="hidden">
+    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
+    <div id="shop-area"></div>
+  </section>
+  <section id="view-me-badges" class="hidden">
+    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
+    <div id="badge-area"></div>
+  </section>
+  <section id="view-me-rank" class="hidden">
+    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
+    <div class="section-title"><span data-icon="trophy"></span>等级排行榜</div>
+    <div class="card" id="rank-list"></div>
   </section>
   <section id="view-settings" class="hidden">
     <button class="back-btn" id="settings-back"><span data-icon="chevron-left"></span>返回我的</button>
@@ -465,14 +507,13 @@ nav.tabbar button.on svg{stroke-width:2.2}
 
 <nav class="tabbar"><div class="inner">
   <button data-view="feed" class="on"><span data-icon="layout-grid"></span>广场</button>
-  <button data-view="chat"><span data-icon="messages-square"></span>聊天室</button>
   <button data-view="me"><span data-icon="circle-user-round"></span>我的</button>
 </div></nav>
 
 <div class="overlay" id="auth-overlay"><div class="sheet">
   <div class="logo" data-icon="flame"></div>
   <h3>欢迎来到夜火广场</h3>
-  <div class="sub">注册个账号就能发帖、带图、聊天升级，30 秒搞定。</div>
+  <div class="sub">注册个账号就能发帖、带图、评论升级，30 秒搞定。</div>
   <div class="seg">
     <button id="seg-login" class="on">登录</button>
     <button id="seg-register">注册</button>
@@ -536,6 +577,9 @@ const ICONS = {
   "palette": '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
   "settings": '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
   "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+  "shopping-bag": '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
+  "backpack": '<path d="M4 10V6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4"/><path d="M8 6h8"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M4 10v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2Z"/>',
   "loader": '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
 };
 const icon = (name, cls = "ic") =>
@@ -549,7 +593,7 @@ const API_BASE = "";
 const MAX_IMGS = 6;
 let token = localStorage.getItem("yh_token") || "";
 let me = null, currentView = "feed", currentPostId = null;
-let feedBefore = 0, chatAfter = 0, chatTimer = null, authMode = "login";
+let feedBefore = 0, authMode = "login";
 let picked = []; // {dataUrl, b64}
 let pickedStyle = "";
 
@@ -593,7 +637,7 @@ function authorHead(a, iso, extra = "") {
     <div class="time">${fmtTime(iso)}</div></div>${extra}</div>`;
 }
 function handleXp(r) {
-  if (r.user) { me = { ...r.user, coins: r.coins ?? me?.coins ?? 0 }; renderHeadMe(); if (currentView === "me") renderMe(); }
+  if (r.user) { me = { ...r.user, coins: r.coins ?? me?.coins ?? 0 }; renderHeadMe(); if (currentView === "me") { renderMe(); loadMeSummary(); } }
   if (r.leveledUp) {
     $("levelup-title").textContent = `升级啦 · Lv.${r.user.level}`;
     $("levelup-sub").textContent = `新称号「${r.user.title}」，继续聊，冲下一级`;
@@ -650,18 +694,27 @@ function compressImage(file, { maxSide = 1280, square = false, quality = 0.8 } =
 
 /* 顶栏与导航 */
 function renderHeadMe() { /* 顶栏只留居中站名，头像/等级/金币在个人中心看 */ }
+const ME_SUBVIEWS = ["me-posts", "me-coins", "me-checkin", "me-shop", "me-badges", "me-rank", "settings"];
+let shopMode = "shop"; // shop=商城 bag=我的装饰
 function switchView(v) {
   currentView = v;
-  for (const name of ["feed", "chat", "me", "post", "settings"])
+  for (const name of ["feed", "me", "post", ...ME_SUBVIEWS])
     $("view-" + name).classList.toggle("hidden", name !== v);
   document.querySelectorAll("nav.tabbar button").forEach((b) =>
-    b.classList.toggle("on", b.dataset.view === v || (v === "post" && b.dataset.view === "feed") || (v === "settings" && b.dataset.view === "me")));
-  clearInterval(chatTimer);
-  if (v === "chat") { loadChat(true); chatTimer = setInterval(() => loadChat(false), 4000); }
-  if (v === "me") { renderMe(); loadWallet(); loadShop(); loadBadges(); loadRank(); loadMyPosts(); }
+    b.classList.toggle("on", b.dataset.view === v || (v === "post" && b.dataset.view === "feed") || (ME_SUBVIEWS.includes(v) && b.dataset.view === "me")));
+  if (v === "me") { renderMe(); loadMeSummary(); }
+  if (v === "me-posts") loadMyPosts();
+  if (v === "me-coins") loadWallet();
+  if (v === "me-checkin") loadCheckin();
+  if (v === "me-shop") loadShop();
+  if (v === "me-badges") loadBadges();
+  if (v === "me-rank") loadRank();
   if (v === "settings") renderSettings();
   window.scrollTo({ top: 0 });
 }
+document.querySelectorAll("[data-back-me]").forEach((b) =>
+  b.addEventListener("click", () => switchView("me")));
+function openShop(mode) { shopMode = mode; switchView("me-shop"); }
 document.querySelectorAll("nav.tabbar button").forEach((b) =>
   b.addEventListener("click", () => switchView(b.dataset.view)));
 
@@ -757,7 +810,7 @@ async function toggleLike(id, btn) {
 async function deletePost(id, ev) {
   ev.stopPropagation();
   if (!confirm("删掉这帖？评论、点赞和图片也会一起没。")) return;
-  try { await api(`/api/posts/${id}`, { method: "DELETE" }); toast("已删除"); loadFeed(true); if (currentView === "me") loadMyPosts(); }
+  try { await api(`/api/posts/${id}`, { method: "DELETE" }); toast("已删除"); loadFeed(true); if (currentView === "me-posts") loadMyPosts(); }
   catch (e) { toast(e.message); }
 }
 function openLightbox(id, ev) {
@@ -796,67 +849,69 @@ $("comment-submit").addEventListener("click", async () => {
   $("comment-submit").disabled = false;
 });
 
-/* 聊天室 */
-function msgHtml(m) {
-  const mine = me && m.author.id === me.id;
-  return `<div class="msg ${mine ? "mine" : ""}">${avatarHtml(m.author)}
-    <div class="bubble-wrap"><div class="who">${nameHtml(m.author)} ${lvBadge(m.author)}<span>${fmtTime(m.created_at)}</span></div>
-    <div class="bubble">${esc(m.body)}</div></div></div>`;
-}
-async function loadChat(reset) {
-  if (reset) $("chat-list").innerHTML = skeleton(2);
-  try {
-    const { messages } = await api("/api/chat" + (reset ? "" : "?after=" + chatAfter));
-    if (reset) {
-      $("chat-list").innerHTML = messages.length ? messages.map(msgHtml).join("")
-        : emptyHtml("messages-square", "聊天室静悄悄", "发第一条消息热热场");
-    } else if (messages.length) {
-      const empty = $("chat-list").querySelector(".empty"); if (empty) empty.remove();
-      $("chat-list").insertAdjacentHTML("beforeend", messages.map(msgHtml).join(""));
-    }
-    if (messages.length) {
-      chatAfter = messages[messages.length - 1].id;
-      window.scrollTo({ top: document.body.scrollHeight, behavior: reset ? "auto" : "smooth" });
-    }
-  } catch (e) { if (reset) toast(e.message); }
-}
-async function sendChat() {
-  if (!requireLogin()) return;
-  const input = $("chat-input"), body = input.value.trim();
-  if (!body) return;
-  input.value = "";
-  try {
-    const r = await api("/api/chat", { method: "POST", body: { body } });
-    handleXp(r); loadChat(false);
-  } catch (e) { toast(e.message); input.value = body; }
-  input.focus();
-}
-$("chat-send").addEventListener("click", sendChat);
-$("chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
-
 /* 我的 */
 function renderMe() {
   if (!me) {
     $("me-area").innerHTML = `<div class="card">${emptyHtml("circle-user-round", "还没登录",
       `登录后这里是你的主页，等级、经验、帖子都在这<br><br>
        <button class="btn btn-primary" onclick="document.getElementById('auth-overlay').classList.add('show')">登录 / 注册</button>`)}</div>`;
-    $("my-posts").innerHTML = "";
+    $("me-menu").innerHTML = "";
     return;
   }
   const pct = Math.round(me.progress * 100);
-  const styles = ["c0","c1","c2","c3","c4","c5","c6","c7"];
-  const initial = esc([...(me.nickname || "?")][0] || "?");
   $("me-area").innerHTML = `
     <div class="card profile-card ${me.bg_id ? "bg-" + esc(me.bg_id) : ""}">
       <span class="flame-bg">${icon("flame")}</span>
-      <button class="del" style="position:absolute;top:14px;right:14px;color:#c9c1b2;z-index:2" title="设置" onclick="switchView('settings')">${icon("settings")}</button>
       <div class="post-head">${avatarHtml(me)}
         <div><div class="name">${nameHtml(me)} ${lvBadge(me)}</div>
-        <div class="time">@${esc(me.username)} · ${new Date(me.created_at).toLocaleDateString("zh-CN")} 加入</div></div></div>
+        <div class="time">@${esc(me.username)} · ${new Date(me.created_at).toLocaleDateString("zh-CN")} 加入</div>
+        <div style="margin-top:8px"><span class="coin-chip">${icon("coins")}<span id="profile-coins">${me.coins ?? 0}</span> 金币</span></div></div></div>
       <div class="xp-bar"><i style="width:${pct}%"></i></div>
       <div class="xp-text">${me.nextXp ? `经验 ${me.xp} / ${me.nextXp}，还差 ${me.nextXp - me.xp} 升 Lv.${me.level + 1}` : `经验 ${me.xp}，已满级，传奇夜行者本者`}</div>
-    </div>
-`;
+    </div>`;
+  const item = (ic, name, statusId, status, onclick, gold = false) => `
+    <button class="menu-item" onclick="${onclick}">
+      <span class="mi-ic ${gold ? "gold" : ""}">${icon(ic)}</span>
+      <span class="mi-main"><span class="mi-name">${name}</span>
+      <span class="mi-status" ${statusId ? `id="${statusId}"` : ""} style="display:block">${status}</span></span>
+      <span class="mi-arrow">${icon("chevron-right")}</span>
+    </button>`;
+  $("me-menu").innerHTML = `<div class="card menu-card">
+    ${item("pen-line", "我的帖子", "st-posts", "我发过的内容", "switchView('me-posts')")}
+    ${item("wallet", "金币中心", "st-coins", `${me.coins ?? 0} 金币 · 签到领币`, "switchView('me-coins')", true)}
+    ${item("calendar-check", "每日签到", "st-checkin", "签到领金币，连签奖励递增", "switchView('me-checkin')", true)}
+    ${item("shopping-bag", "装饰商城", "st-shop", "头像框 / 名字特效 / 资料背景", "openShop('shop')")}
+    ${item("backpack", "我的装饰", "st-bag", "已拥有的装饰，装备或卸下", "openShop('bag')")}
+    ${item("medal", "徽章墙", "st-badges", "成就徽章", "switchView('me-badges')", true)}
+    ${item("trophy", "排行榜", "", "看看谁等级最高", "switchView('me-rank')", true)}
+    ${item("settings", "设置", "", "头像 / 昵称 / 密码 / 退出登录", "switchView('settings')")}
+  </div>`;
+}
+/* 我的主页按钮上的简要状态（金币/帖数/徽章/装饰），后台拉取不阻塞 */
+let summaryBusy = false;
+async function loadMeSummary() {
+  if (!me || summaryBusy) return;
+  summaryBusy = true;
+  try {
+    const [coins, shop, badges, posts] = await Promise.all([
+      api("/api/me/coins").catch(() => null),
+      api("/api/shop").catch(() => null),
+      api("/api/me/badges").catch(() => null),
+      api("/api/me/posts").catch(() => null),
+    ]);
+    if (currentView !== "me") return;
+    const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    if (coins) { me.coins = coins.coins; set("profile-coins", coins.coins);
+      set("st-coins", `${coins.coins} 金币 · 余额与流水`);
+      set("st-checkin", coins.checkedInToday ? `今日已签到 · 连签 ${coins.streak} 天` : "今日还没签到，点进来领金币"); }
+    if (posts) set("st-posts", posts.posts.length ? `共 ${posts.posts.length} 帖` : "还没发过帖");
+    if (badges) { const got = badges.badges.filter((b) => b.earned).length;
+      set("st-badges", `已获得 ${got} / ${badges.badges.length} 枚`); }
+    if (shop) { shopData = shop; me.coins = shop.coins;
+      const equipped = Object.values(shop.equipped).filter(Boolean).length;
+      set("st-bag", shop.owned.length ? `已拥有 ${shop.owned.length} 件 · 装备中 ${equipped} 件` : "还没有装饰，去商城逛逛");
+      set("st-shop", `头像框 / 名字特效 / 资料背景 · 余额 ${shop.coins} 金币`); }
+  } finally { summaryBusy = false; }
 }
 $("avatar-file").addEventListener("change", async (e) => {
   const f = e.target.files[0]; e.target.value = "";
@@ -981,14 +1036,13 @@ async function loadWallet() {
           <div class="coin-big">${icon("coins")}</div>
           <div style="flex:1"><div class="bal">${d.coins} <small>金币</small></div>
             <div class="time">${d.checkedInToday ? `今日已签到 · 连签 ${d.streak} 天` : "今日还没签到"}</div></div>
-          <button class="btn ${d.checkedInToday ? "btn-ghost" : "btn-primary"}" id="checkin-btn" ${d.checkedInToday ? "disabled" : ""}>
-            ${icon("calendar-check")}${d.checkedInToday ? "已签到" : "签到领币"}</button>
+          <button class="btn btn-ghost" onclick="switchView('me-checkin')">
+            ${icon("calendar-check")}每日签到</button>
         </div>
         <label class="form-label">怎么赚金币</label>
         <div class="rules-grid">
           <span>${icon("pen-line")}发帖 +20（每日上限 100）</span>
           <span>${icon("message-circle")}评论 +5（每日上限 50）</span>
-          <span>${icon("messages-square")}聊天 +2（每日上限 40）</span>
           <span>${icon("heart")}被点赞 +1（每日上限 50）</span>
           <span>${icon("calendar-check")}签到 +30 起，连签递增至 +80</span>
           <span>${icon("gift")}打赏别人 / 被打赏</span>
@@ -1000,13 +1054,61 @@ async function loadWallet() {
             <span class="delta ${l.delta >= 0 ? "plus" : "minus"}">${l.delta >= 0 ? "+" : ""}${l.delta}</span></div>`).join("")
           : `<div class="empty" style="padding:20px">还没有流水</div>`}</div>
       </div>`;
+  } catch (e) { toast(e.message); }
+}
+
+/* 每日签到专属页 */
+async function loadCheckin() {
+  if (!me) { $("checkin-area").innerHTML = ""; return; }
+  $("checkin-area").innerHTML = skeleton(1);
+  try {
+    const d = await api("/api/me/coins");
+    me.coins = d.coins;
+    const signed = new Set(d.checkinDays || []);
+    const bj = new Date(Date.now() + 8 * 3600000);
+    const y = bj.getUTCFullYear(), m = bj.getUTCMonth(), today = bj.getUTCDate();
+    const firstDow = new Date(Date.UTC(y, m, 1)).getUTCDay();
+    const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const pad = (n) => String(n).padStart(2, "0");
+    let cal = ["日","一","二","三","四","五","六"].map((x) => `<div class="dow">${x}</div>`).join("");
+    cal += Array.from({length: firstDow}, () => `<div class="day blank"></div>`).join("");
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = `${y}-${pad(m + 1)}-${pad(day)}`;
+      cal += `<div class="day ${signed.has(key) ? "signed" : ""} ${day === today ? "today" : ""}">${signed.has(key) ? icon("check") : day}</div>`;
+    }
+    const nextStreak = d.checkedInToday ? d.streak : d.streak + 1;
+    const todayReward = Math.min(80, 30 + (nextStreak - 1) * 10);
+    const ladder = [30,40,50,60,70,80].map((r, i) => {
+      const dayNo = i + 1, pos = Math.min(nextStreak, 6);
+      return `<div class="${dayNo === pos ? "on" : dayNo < pos ? "done" : ""}"><b>+${r}</b><span>第${dayNo}${i === 5 ? "天起" : "天"}</span></div>`;
+    }).join("");
+    $("checkin-area").innerHTML = `
+      <div class="card checkin-hero">
+        <div class="coin-big" id="checkin-coin">${icon("coins")}</div>
+        <h3>${d.checkedInToday ? `今日已签到 · 连签 ${d.streak} 天` : d.streak ? `已连签 ${d.streak} 天，今天别断` : "今日还没签到"}</h3>
+        <p>当前余额 <b style="color:var(--gold)">${d.coins} 金币</b>${d.checkedInToday ? `，今日奖励 +${todayReward} 已到账，明天再来` : `，今日签到可得 +${todayReward} 金币`}</p>
+        <button class="btn ${d.checkedInToday ? "btn-ghost" : "btn-primary"} btn-block" id="checkin-btn" ${d.checkedInToday ? "disabled" : ""}>
+          ${icon("calendar-check")}${d.checkedInToday ? "今日已签到" : `签到领 +${todayReward} 金币`}</button>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:11px">连签奖励</div>
+        <div class="ladder">${ladder}</div>
+        <p class="section-sub">每天 +10 递增，封顶 +80；断签后从 +30 重新开始。</p>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:11px">${y} 年 ${m + 1} 月签到日历</div>
+        <div class="cal">${cal}</div>
+      </div>`;
     const btn = $("checkin-btn");
     if (btn && !d.checkedInToday) btn.addEventListener("click", async () => {
       btn.disabled = true;
       try {
         const r = await api("/api/checkin", { method: "POST" });
-        me.coins = r.coins; toast(`签到成功 +${r.reward} 金币 · 连签 ${r.streak} 天`);
-        renderHeadMe(); loadWallet(); loadShop();
+        me.coins = r.coins;
+        const coin = $("checkin-coin");
+        if (coin) { coin.classList.remove("pop"); void coin.offsetWidth; coin.classList.add("pop"); }
+        toast(`签到成功 +${r.reward} 金币 · 连签 ${r.streak} 天`);
+        setTimeout(loadCheckin, 750);
       } catch (e) { toast(e.message); btn.disabled = false; }
     });
   } catch (e) { toast(e.message); }
@@ -1034,12 +1136,18 @@ async function loadShop() {
 }
 function renderShop() {
   if (!shopData) return;
-  const items = shopData.items.filter((i) => i.cat === shopTab);
+  const bag = shopMode === "bag";
+  const items = shopData.items.filter((i) => i.cat === shopTab && (!bag || shopData.owned.includes(i.id)));
   $("shop-area").innerHTML = `
-    <div class="section-title">${icon("palette")}装饰商城</div>
-    <p class="section-sub">金币购买，装备后全站生效 · 余额 ${shopData.coins} 金币</p>
+    <div class="section-title">${icon(bag ? "backpack" : "shopping-bag")}${bag ? "我的装饰" : "装饰商城"}</div>
+    <p class="section-sub">${bag ? "已拥有的装饰，装备后全站生效" : "金币购买，装备后全站生效"} · 余额 ${shopData.coins} 金币</p>
+    <div class="shop-tabs">
+      <button class="${!bag ? "on" : ""}" onclick="shopMode='shop';renderShop()">${icon("shopping-bag")}商城</button>
+      <button class="${bag ? "on" : ""}" onclick="shopMode='bag';renderShop()">${icon("backpack")}我的装饰（${shopData.owned.length}）</button>
+    </div>
     <div class="shop-tabs">${SHOP_TABS.map(([cat, label, ic]) =>
       `<button class="${shopTab === cat ? "on" : ""}" onclick="shopTab='${cat}';renderShop()">${icon(ic)}${label}</button>`).join("")}</div>
+    ${bag && !items.length ? emptyHtml("backpack", "这一类还没有装饰", "去商城用金币买一件吧") : ""}
     <div class="shop-grid">${items.map((item) => {
       const owned = shopData.owned.includes(item.id);
       const equipped = shopData.equipped[item.cat] === item.id;
@@ -1057,13 +1165,13 @@ async function buyItem(id) {
   try {
     const r = await api("/api/shop/buy", { method: "POST", body: { item_id: id } });
     me.coins = r.coins; toast(`买好「${r.item.name}」，点装备穿上`);
-    renderHeadMe(); loadShop(); loadWallet();
+    renderHeadMe(); loadShop();
   } catch (e) { toast(e.message); }
 }
 async function equipItem(cat, id) {
   try {
     const r = await api("/api/shop/equip", { method: "POST", body: { category: cat, item_id: id } });
-    me = r.user; renderHeadMe(); renderMe(); loadShop();
+    me = { ...r.user, coins: me.coins }; renderHeadMe(); loadShop();
     toast(id ? "装备好啦，全站生效" : "已卸下");
   } catch (e) { toast(e.message); }
 }
@@ -1109,7 +1217,8 @@ $("tip-confirm").addEventListener("click", async () => {
     toast(`打赏成功 ${amount} 金币`);
     if (currentView === "feed") loadFeed(true);
     if (currentView === "post") openPost(currentPostId);
-    if (currentView === "me") { loadWallet(); loadMyPosts(); }
+    if (currentView === "me-coins") loadWallet();
+    if (currentView === "me-posts") loadMyPosts();
   } catch (e) { toast(e.message); }
   $("tip-confirm").disabled = false;
 });
@@ -1136,8 +1245,7 @@ $("auth-submit").addEventListener("click", async () => {
     $("auth-overlay").classList.remove("show");
     renderHeadMe(); loadFeed(true);
     toast(authMode === "register" ? `欢迎来到夜火广场，${me.nickname}` : `回来啦，${me.nickname}`);
-    if (currentView === "me") { renderMe(); loadWallet(); loadShop(); loadBadges(); loadMyPosts(); }
-    if (currentView === "chat") loadChat(true);
+    if (currentView === "me") { renderMe(); loadMeSummary(); }
   } catch (e) { toast(e.message); }
   $("auth-submit").disabled = false;
 });

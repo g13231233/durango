@@ -518,8 +518,14 @@ export default {
           .bind(me.id).all()).results;
         const today = await env.DB.prepare("SELECT streak FROM checkins WHERE user_id=? AND day=?")
           .bind(me.id, beijingDay()).first();
+        const yesterday = new Date(Date.now() + 8 * 3600000 - 86400000).toISOString().slice(0, 10);
+        const prev = today ? null : await env.DB.prepare("SELECT streak FROM checkins WHERE user_id=? AND day=?")
+          .bind(me.id, yesterday).first();
+        const checkinDays = (await env.DB.prepare(
+          "SELECT day FROM checkins WHERE user_id=? ORDER BY day DESC LIMIT 70").bind(me.id).all()).results.map((r) => r.day);
         return json(request, { coins: me.coins || 0, ledger,
-          checkedInToday: !!today, streak: today ? today.streak : 0, coinRules: COIN_RULES });
+          checkedInToday: !!today, streak: today ? today.streak : (prev ? prev.streak : 0),
+          checkinDays, coinRules: COIN_RULES });
       }
 
       if (path === "/api/me/badges" && method === "GET") {
