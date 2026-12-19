@@ -423,6 +423,18 @@ nav.tabbar button.on svg{stroke-width:2.2}
 .cal .day.signed{background:var(--gold-soft);border-color:#ecd9a8;color:var(--gold);font-weight:800}
 .cal .day.today{box-shadow:0 0 0 2px var(--accent);font-weight:800}
 
+/* 帮助 FAQ */
+.faq-item{border-bottom:1px solid var(--line2)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:16px 2px;
+  font-weight:700;font-size:15px}
+.faq-q .mi-arrow{margin-left:auto;color:#c9c2b4;display:grid;place-items:center;transition:transform .25s}
+.faq-q .mi-arrow svg{width:19px;height:19px}
+.faq-item.open .faq-q .mi-arrow{transform:rotate(90deg)}
+.faq-a{display:none;padding:0 2px 16px;color:var(--ink2);font-size:14px;line-height:1.75}
+.faq-item.open .faq-a{display:block;animation:rise .3s ease both}
+.faq-a b{color:var(--ink)}
+
 /* 打赏 */
 .tip-amounts{display:flex;gap:9px;margin:14px 0}
 .tip-amounts button{flex:1;padding:13px 0;border-radius:14px;border:1.5px solid var(--line);font-weight:800;
@@ -476,14 +488,15 @@ nav.tabbar button.on svg{stroke-width:2.2}
     <div class="section-title"><span data-icon="pen-line"></span>我的帖子</div>
     <div id="my-posts"></div>
   </section>
-  <section id="view-me-coins" class="hidden">
-    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
-    <div id="wallet-area"></div>
-  </section>
   <section id="view-me-checkin" class="hidden">
     <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
     <div class="section-title"><span data-icon="calendar-check"></span>每日签到</div>
     <div id="checkin-area"></div>
+  </section>
+  <section id="view-me-help" class="hidden">
+    <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
+    <div class="section-title"><span data-icon="circle-help"></span>帮助</div>
+    <div id="help-area"></div>
   </section>
   <section id="view-me-shop" class="hidden">
     <button class="back-btn" data-back-me><span data-icon="chevron-left"></span>返回我的</button>
@@ -580,6 +593,7 @@ const ICONS = {
   "chevron-right": '<path d="m9 18 6-6-6-6"/>',
   "shopping-bag": '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
   "backpack": '<path d="M4 10V6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4"/><path d="M8 6h8"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M4 10v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2Z"/>',
+  "circle-help": '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   "loader": '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
 };
 const icon = (name, cls = "ic") =>
@@ -694,7 +708,7 @@ function compressImage(file, { maxSide = 1280, square = false, quality = 0.8 } =
 
 /* 顶栏与导航 */
 function renderHeadMe() { /* 顶栏只留居中站名，头像/等级/金币在个人中心看 */ }
-const ME_SUBVIEWS = ["me-posts", "me-coins", "me-checkin", "me-shop", "me-badges", "me-rank", "settings"];
+const ME_SUBVIEWS = ["me-posts", "me-checkin", "me-help", "me-shop", "me-badges", "me-rank", "settings"];
 let shopMode = "shop"; // shop=商城 bag=我的装饰
 function switchView(v) {
   currentView = v;
@@ -704,8 +718,8 @@ function switchView(v) {
     b.classList.toggle("on", b.dataset.view === v || (v === "post" && b.dataset.view === "feed") || (ME_SUBVIEWS.includes(v) && b.dataset.view === "me")));
   if (v === "me") { renderMe(); loadMeSummary(); }
   if (v === "me-posts") loadMyPosts();
-  if (v === "me-coins") loadWallet();
   if (v === "me-checkin") loadCheckin();
+  if (v === "me-help") renderHelp();
   if (v === "me-shop") loadShop();
   if (v === "me-badges") loadBadges();
   if (v === "me-rank") loadRank();
@@ -878,12 +892,11 @@ function renderMe() {
     </button>`;
   $("me-menu").innerHTML = `<div class="card menu-card">
     ${item("pen-line", "我的帖子", "st-posts", "我发过的内容", "switchView('me-posts')")}
-    ${item("wallet", "金币中心", "st-coins", `${me.coins ?? 0} 金币 · 签到领币`, "switchView('me-coins')", true)}
     ${item("calendar-check", "每日签到", "st-checkin", "签到领金币，连签奖励递增", "switchView('me-checkin')", true)}
     ${item("shopping-bag", "装饰商城", "st-shop", "头像框 / 名字特效 / 资料背景", "openShop('shop')")}
-    ${item("backpack", "我的装饰", "st-bag", "已拥有的装饰，装备或卸下", "openShop('bag')")}
     ${item("medal", "徽章墙", "st-badges", "成就徽章", "switchView('me-badges')", true)}
     ${item("trophy", "排行榜", "", "看看谁等级最高", "switchView('me-rank')", true)}
+    ${item("circle-help", "帮助", "", "金币 / 等级 / 装饰等常见问题解答", "switchView('me-help')")}
     ${item("settings", "设置", "", "头像 / 昵称 / 密码 / 退出登录", "switchView('settings')")}
   </div>`;
 }
@@ -902,14 +915,12 @@ async function loadMeSummary() {
     if (currentView !== "me") return;
     const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
     if (coins) { me.coins = coins.coins; set("profile-coins", coins.coins);
-      set("st-coins", `${coins.coins} 金币 · 余额与流水`);
       set("st-checkin", coins.checkedInToday ? `今日已签到 · 连签 ${coins.streak} 天` : "今日还没签到，点进来领金币"); }
     if (posts) set("st-posts", posts.posts.length ? `共 ${posts.posts.length} 帖` : "还没发过帖");
     if (badges) { const got = badges.badges.filter((b) => b.earned).length;
       set("st-badges", `已获得 ${got} / ${badges.badges.length} 枚`); }
     if (shop) { shopData = shop; me.coins = shop.coins;
       const equipped = Object.values(shop.equipped).filter(Boolean).length;
-      set("st-bag", shop.owned.length ? `已拥有 ${shop.owned.length} 件 · 装备中 ${equipped} 件` : "还没有装饰，去商城逛逛");
       set("st-shop", `头像框 / 名字特效 / 资料背景 · 余额 ${shop.coins} 金币`); }
   } finally { summaryBusy = false; }
 }
@@ -1021,40 +1032,28 @@ function renderSettings() {
 }
 $("settings-back").addEventListener("click", () => switchView("me"));
 
-/* 金币钱包 / 签到 / 流水 */
 const KIND_NAMES = { welcome:"启动金币", post:"发帖奖励", comment:"评论奖励", chat:"聊天奖励",
   like_received:"被点赞奖励", checkin:"每日签到", buy:"购买装饰", tip_out:"打赏支出", tip_in:"收到打赏" };
-async function loadWallet() {
-  if (!me) { $("wallet-area").innerHTML = ""; return; }
-  try {
-    const d = await api("/api/me/coins");
-    me.coins = d.coins; renderHeadMe();
-    $("wallet-area").innerHTML = `
-      <div class="section-title">${icon("wallet")}我的金币</div>
-      <div class="card">
-        <div class="wallet-card">
-          <div class="coin-big">${icon("coins")}</div>
-          <div style="flex:1"><div class="bal">${d.coins} <small>金币</small></div>
-            <div class="time">${d.checkedInToday ? `今日已签到 · 连签 ${d.streak} 天` : "今日还没签到"}</div></div>
-          <button class="btn btn-ghost" onclick="switchView('me-checkin')">
-            ${icon("calendar-check")}每日签到</button>
-        </div>
-        <label class="form-label">怎么赚金币</label>
-        <div class="rules-grid">
-          <span>${icon("pen-line")}发帖 +20（每日上限 100）</span>
-          <span>${icon("message-circle")}评论 +5（每日上限 50）</span>
-          <span>${icon("heart")}被点赞 +1（每日上限 50）</span>
-          <span>${icon("calendar-check")}签到 +30 起，连签递增至 +80</span>
-          <span>${icon("gift")}打赏别人 / 被打赏</span>
-        </div>
-        <label class="form-label">金币流水</label>
-        <div>${d.ledger.length ? d.ledger.map((l) => `
-          <div class="ledger-row"><span class="grow">${esc(l.note || KIND_NAMES[l.kind] || l.kind)}
-            <span class="time" style="display:block">${fmtTime(l.created_at)}</span></span>
-            <span class="delta ${l.delta >= 0 ? "plus" : "minus"}">${l.delta >= 0 ? "+" : ""}${l.delta}</span></div>`).join("")
-          : `<div class="empty" style="padding:20px">还没有流水</div>`}</div>
-      </div>`;
-  } catch (e) { toast(e.message); }
+
+/* 帮助页 FAQ */
+function renderHelp() {
+  const faqs = [
+    ["金币怎么赚？", "发帖 <b>+20</b>（每日上限 100）、评论 <b>+5</b>（每日上限 50）、帖子被点赞作者 <b>+1</b>（每日上限 50，同一人同一帖只给首次）、每日签到 <b>+30 起</b>。新用户注册送 <b>100</b> 启动金币。金币余额在「我的」顶部资料卡看，流水在每日签到页下方。"],
+    ["签到和连签怎么算？", "在「我的 → 每日签到」点签到。连签奖励每天递增：<b>+30、+40、+50、+60、+70、第 6 天起 +80 封顶</b>。断签一天，连签从头算、奖励回到 +30。签到页有本月日历，打勾的是签过的日子。"],
+    ["打赏怎么玩？", "在帖子下方点「打赏」，选 10 / 50 / 100 或自定义金额，金币直接转到作者账户，帖子会显示打赏总额和人数。不能给自己打赏，余额不够会提示先去赚币。"],
+    ["装饰商城怎么买、怎么装备？", "「我的 → 装饰商城」分头像框、名字特效、资料背景三类，卡片上有预览和价格，金币够点购买即可。买后到「我的 → 我的装饰」点装备，全站生效（帖子、评论、排行榜、个人卡片）；已装备的再点一次可卸下。已拥有的不能重复购买。"],
+    ["等级和经验怎么升？", "发帖 <b>+10</b> 经验（每日上限 50）、评论 <b>+5</b>（每日上限 50）。共 Lv.1–Lv.10，称号从「新来的」一路到「传奇夜行者」，升级有弹窗提示。经验进度在「我的」资料卡，排名在「我的 → 排行榜」。"],
+    ["发帖带图有什么限制？", "每帖最多 <b>6 张图</b>，可以只发图片不写字。图片会自动压缩，长边压到 1280 左右，太大的图会提示换一张。点帖子里的图可以看大图。删自己的帖子时，评论、点赞和图片会一起删。"],
+    ["头像怎么换？", "「我的 → 设置」里上传照片头像，自动裁成方形；也可以删掉照片，恢复昵称首字色块头像，色块有 8 种颜色可选。"],
+    ["名字和密码在哪改？", "都在「我的 → 设置」：改昵称点保存资料；改密码要填原密码，改完其他设备的登录会失效，本机保持登录。退出登录也在设置页最下方。"],
+    ["徽章怎么得？", "「我的 → 徽章墙」共 8 枚：初来乍到、广场常客、签到达人、打赏大户、人气之星、装饰收藏家、夜猫子、传奇夜行者。没达成的灰显，点开徽章墙能看到每枚的条件。"],
+  ];
+  $("help-area").innerHTML = `<div class="card" style="padding:4px 18px">${faqs.map(([q, a], i) => `
+    <div class="faq-item ${i === 0 ? "open" : ""}">
+      <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">${q}
+        <span class="mi-arrow">${icon("chevron-right")}</span></button>
+      <div class="faq-a">${a}</div>
+    </div>`).join("")}</div>`;
 }
 
 /* 每日签到专属页 */
@@ -1098,6 +1097,14 @@ async function loadCheckin() {
       <div class="card">
         <div style="font-weight:800;margin-bottom:11px">${y} 年 ${m + 1} 月签到日历</div>
         <div class="cal">${cal}</div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:6px">金币流水</div>
+        <div>${(d.ledger || []).length ? d.ledger.slice(0, 20).map((l) => `
+          <div class="ledger-row"><span class="grow">${esc(l.note || KIND_NAMES[l.kind] || l.kind)}
+            <span class="time" style="display:block">${fmtTime(l.created_at)}</span></span>
+            <span class="delta ${l.delta >= 0 ? "plus" : "minus"}">${l.delta >= 0 ? "+" : ""}${l.delta}</span></div>`).join("")
+          : `<div class="empty" style="padding:16px">还没有流水</div>`}</div>
       </div>`;
     const btn = $("checkin-btn");
     if (btn && !d.checkedInToday) btn.addEventListener("click", async () => {
@@ -1217,7 +1224,6 @@ $("tip-confirm").addEventListener("click", async () => {
     toast(`打赏成功 ${amount} 金币`);
     if (currentView === "feed") loadFeed(true);
     if (currentView === "post") openPost(currentPostId);
-    if (currentView === "me-coins") loadWallet();
     if (currentView === "me-posts") loadMyPosts();
   } catch (e) { toast(e.message); }
   $("tip-confirm").disabled = false;
