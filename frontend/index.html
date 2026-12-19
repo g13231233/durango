@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>夜火广场 · 聊天升级小社区</title>
+<meta name="description" content="发帖、聊天、升级——年轻人的小广场">
+<style>
+:root{
+  --bg:#f7f3ea; --card:#fffdf8; --ink:#22201c; --muted:#8a8378; --line:#ece4d4;
+  --accent:#ff5a3c; --accent-soft:#ffe9e2; --teal:#0e9f8a; --teal-soft:#ddf3ee;
+  --gold:#f5a623; --radius:20px; --shadow:0 6px 24px rgba(90,70,40,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:20;background:rgba(247,243,234,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:10px;padding:12px 0 10px}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--ink);color:#ffb59d;
+  display:grid;place-items:center;font-size:21px;transform:rotate(-4deg)}
+.head h1{font-size:20px;margin:0;letter-spacing:.5px}
+.head .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.head .spacer{flex:1}
+.me-chip{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;box-shadow:var(--shadow)}
+.me-chip .ava{width:28px;height:28px;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;
+  padding:10px 20px;font-size:15px;font-weight:700;transition:transform .12s,opacity .12s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(255,90,60,.32)}
+.btn-ghost{background:var(--card);border:1px solid var(--line)}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5}
+.hero{margin:16px 0 4px;background:var(--ink);color:#fff8ee;border-radius:24px;padding:20px;
+  position:relative;overflow:hidden}
+.hero::after{content:"🔥";position:absolute;right:-8px;bottom:-26px;font-size:110px;opacity:.16;transform:rotate(12deg)}
+.hero h2{margin:0 0 6px;font-size:23px;line-height:1.3}
+.hero p{margin:0;font-size:14px;color:#d8cfc0;line-height:1.6}
+.hero .rules{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
+.hero .rules span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+  padding:5px 11px;border-radius:999px;font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;margin:12px 0;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.post-head{display:flex;align-items:center;gap:10px}
+.ava{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);
+  display:grid;place-items:center;font-size:22px;flex:none;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ava.teal{background:var(--teal-soft)}
+.name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lv{font-size:11px;font-weight:800;color:#fff;background:var(--gold);border-radius:6px;padding:1.5px 6px;letter-spacing:.3px}
+.lv.high{background:var(--accent)}
+.time{font-size:12px;color:var(--muted);margin-top:2px}
+.post-title{font-size:17px;font-weight:800;margin:12px 0 4px;line-height:1.4}
+.post-body{font-size:15.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:6px 0 2px}
+.post-actions{display:flex;gap:8px;margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+.act{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--muted);font-weight:600;
+  padding:6px 13px;border-radius:999px;background:#faf6ec;transition:all .15s}
+.act:active{transform:scale(.93)}
+.act.liked{color:var(--accent);background:var(--accent-soft)}
+.act .heart{display:inline-block}
+.act.liked .heart{animation:pop .3s ease}
+@keyframes pop{40%{transform:scale(1.45)}}
+.composer textarea,.field{width:100%;border:1.5px solid var(--line);border-radius:14px;background:#fff;
+  padding:12px 14px;outline:none;transition:border-color .15s;resize:vertical}
+.composer textarea:focus,.field:focus{border-color:var(--accent)}
+.composer .row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.composer .hint{font-size:12px;color:var(--muted);flex:1}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;font-size:15px;line-height:1.8}
+.empty .big{font-size:44px;display:block;margin-bottom:8px}
+.section-title{font-size:16px;font-weight:800;margin:22px 2px 2px;display:flex;align-items:center;gap:8px}
+.load-more{display:block;margin:14px auto}
+/* 聊天室 */
+.chat-box{display:flex;flex-direction:column;gap:14px;padding:16px 2px 8px}
+.msg{display:flex;gap:9px;align-items:flex-end;animation:rise .25s ease both}
+.msg.mine{flex-direction:row-reverse}
+.msg .ava{width:34px;height:34px;font-size:18px}
+.msg .bubble-wrap{max-width:76%}
+.msg .who{font-size:11.5px;color:var(--muted);margin:0 4px 4px;display:flex;gap:5px;align-items:center}
+.msg.mine .who{flex-direction:row-reverse}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 6px;
+  padding:10px 14px;font-size:15px;line-height:1.55;word-break:break-word;box-shadow:var(--shadow)}
+.msg.mine .bubble{background:var(--accent);color:#fff;border-color:var(--accent);border-radius:18px 18px 6px 18px}
+.chat-bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:15;
+  background:rgba(247,243,234,.92);backdrop-filter:blur(12px);padding:8px 0}
+.chat-bar .inner{max-width:680px;margin:0 auto;padding:0 14px;display:flex;gap:8px}
+.chat-bar input{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:11px 16px;background:#fff;outline:none}
+.chat-bar input:focus{border-color:var(--accent)}
+.chat-pad{height:64px}
+/* 底部导航 */
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,253,248,.94);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabbar .inner{max-width:680px;margin:0 auto;display:flex}
+nav.tabbar button{flex:1;padding:8px 0 7px;font-size:12px;color:var(--muted);font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabbar button .ico{font-size:21px;line-height:1}
+nav.tabbar button.on{color:var(--accent)}
+/* 我的 */
+.profile-card{background:var(--ink);color:#fff8ee;border:none}
+.profile-card .ava{width:64px;height:64px;font-size:34px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+.profile-card .name{font-size:20px}
+.profile-card .time{color:#b9ae9c}
+.xp-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.16);margin:14px 0 7px;overflow:hidden}
+.xp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--accent));
+  transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.xp-text{font-size:12.5px;color:#d8cfc0}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center;box-shadow:var(--shadow)}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:12px;color:var(--muted)}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.emoji-row button{width:46px;height:46px;font-size:24px;border-radius:14px;background:#faf6ec;border:2px solid transparent}
+.emoji-row button.on{border-color:var(--accent);background:var(--accent-soft)}
+.rank-row{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.rank-row:last-child{border-bottom:none}
+.rank-no{width:26px;text-align:center;font-weight:900;color:var(--muted)}
+.rank-row:nth-child(1) .rank-no{color:var(--gold);font-size:19px}
+.rank-row .grow{flex:1;min-width:0}
+.rank-xp{font-weight:800;color:var(--accent);font-size:14px}
+/* 弹窗与提示 */
+.overlay{position:fixed;inset:0;background:rgba(34,32,28,.5);z-index:40;display:none;
+  align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:88vh;overflow:auto;
+  border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:26px;margin:20px}}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px;line-height:1.6}
+.sheet label{font-size:13px;font-weight:700;display:block;margin:14px 0 6px}
+.seg{display:flex;background:#efe8d8;border-radius:999px;padding:4px;margin-bottom:6px}
+.seg button{flex:1;padding:9px;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:var(--ink);color:#fff8ee;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;
+  z-index:60;opacity:0;pointer-events:none;transition:all .3s;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.levelup{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(34,32,28,.55)}
+.levelup.show{display:grid}
+.levelup .box{background:var(--card);border-radius:28px;padding:34px 40px;text-align:center;animation:pop .45s ease;max-width:84vw}
+.levelup .big{font-size:56px}
+.levelup h3{margin:10px 0 4px;font-size:24px}
+.levelup p{color:var(--muted);margin:0 0 18px}
+.hidden{display:none!important}
+.comment{display:flex;gap:9px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.comment:last-child{border-bottom:none}
+.comment .ava{width:34px;height:34px;font-size:18px}
+.comment .body{font-size:14.5px;line-height:1.55;margin-top:3px;word-break:break-word}
+.back-btn{font-weight:700;font-size:15px;padding:14px 0 2px;display:inline-flex;gap:5px;align-items:center}
+.del{color:#c0392b;font-size:13px;font-weight:600;margin-left:auto}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="logo">🔥</div>
+  <div><h1>夜火广场</h1><div class="sub">发帖 · 聊天 · 升级</div></div>
+  <div class="spacer"></div>
+  <div id="head-me"></div>
+</div></header>
+
+<main class="wrap">
+  <!-- 广场 -->
+  <section id="view-feed">
+    <div class="hero">
+      <h2>来都来了，聊两句再走 👋</h2>
+      <p>发帖、评论、聊天都能涨经验，聊得越多等级越高。看看谁先冲到 Lv.10「传奇夜行者」。</p>
+      <div class="rules"><span>✍️ 发帖 +10 经验</span><span>💬 评论 +5</span><span>🗣️ 聊天 +2</span></div>
+    </div>
+    <div class="card composer" id="composer">
+      <input id="post-title" class="field" maxlength="60" placeholder="标题（可不填）" style="margin-bottom:8px">
+      <textarea id="post-body" rows="3" maxlength="2000" placeholder="今天想聊点什么？"></textarea>
+      <div class="row"><span class="hint" id="composer-hint">发帖 +10 经验</span>
+        <button class="btn btn-primary" id="post-submit">发布</button></div>
+    </div>
+    <div class="section-title">🌙 最新帖子</div>
+    <div id="post-list"></div>
+    <button class="btn btn-ghost load-more hidden" id="load-more">加载更多</button>
+  </section>
+
+  <!-- 帖子详情 -->
+  <section id="view-post" class="hidden">
+    <button class="back-btn" id="back-btn">← 返回广场</button>
+    <div id="post-detail"></div>
+    <div class="section-title">💬 评论</div>
+    <div class="card"><div id="comment-list"></div>
+      <div class="composer" style="margin-top:12px">
+        <textarea id="comment-body" rows="2" maxlength="500" placeholder="说点什么…（评论 +5 经验）"></textarea>
+        <div class="row"><span class="hint"></span>
+          <button class="btn btn-primary" id="comment-submit">评论</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 聊天室 -->
+  <section id="view-chat" class="hidden">
+    <div class="section-title">🗣️ 公共聊天室</div>
+    <p style="color:var(--muted);font-size:13px;margin:4px 2px 0">随便聊，聊天涨经验（30 秒一次，每日上限 40）</p>
+    <div class="chat-box" id="chat-list"></div>
+    <div class="chat-pad"></div>
+    <div class="chat-bar" id="chat-bar"><div class="inner">
+      <input id="chat-input" maxlength="300" placeholder="说点什么…" autocomplete="off">
+      <button class="btn btn-primary" id="chat-send">发送</button>
+    </div></div>
+  </section>
+
+  <!-- 我的 -->
+  <section id="view-me" class="hidden">
+    <div id="me-area"></div>
+    <div class="section-title">🏆 等级排行榜</div>
+    <div class="card" id="rank-list"><div class="empty">加载中…</div></div>
+    <div class="section-title">📝 我的帖子</div>
+    <div id="my-posts"></div>
+  </section>
+</main>
+
+<nav class="tabbar"><div class="inner">
+  <button data-view="feed" class="on"><span class="ico">🌙</span>广场</button>
+  <button data-view="chat"><span class="ico">🗣️</span>聊天室</button>
+  <button data-view="me"><span class="ico">⭐</span>我的</button>
+</div></nav>
+
+<!-- 登录/注册 -->
+<div class="overlay" id="auth-overlay"><div class="sheet">
+  <h3 id="auth-title">欢迎来到夜火广场 🔥</h3>
+  <div class="sub">注册个账号就能发帖聊天升级，30 秒搞定。</div>
+  <div class="seg">
+    <button id="seg-login" class="on">登录</button>
+    <button id="seg-register">注册</button>
+  </div>
+  <label>用户名</label>
+  <input id="auth-username" class="field" maxlength="32" placeholder="2-32 位，中文/字母/数字" autocomplete="username">
+  <label>密码</label>
+  <input id="auth-password" class="field" type="password" maxlength="128" placeholder="至少 8 位" autocomplete="current-password">
+  <div style="height:18px"></div>
+  <button class="btn btn-primary btn-block" id="auth-submit">登录</button>
+  <button class="btn btn-block" id="auth-close" style="margin-top:8px;color:var(--muted)">先逛逛</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div class="levelup" id="levelup"><div class="box">
+  <div class="big">🎉</div><h3 id="levelup-title">升级啦！</h3><p id="levelup-sub"></p>
+  <button class="btn btn-primary" onclick="document.getElementById('levelup').classList.remove('show')">太棒了</button>
+</div></div>
+
+<script>
+const API_BASE = "https://yehuo-square-api.wasteland-dulan.workers.dev";
+const EMOJIS = ["🦊","🐱","🐼","🐰","🦉","🐯","🐸","🦄","🐙","🍑","🐶","🦁","🐨","🍓","⚡","🌙"];
+let token = localStorage.getItem("yh_token") || "";
+let me = null, currentView = "feed", currentPostId = null;
+let feedBefore = 0, chatAfter = 0, chatTimer = null, authMode = "login";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg, ms = 2400) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms);
+}
+async function api(path, opts = {}) {
+  const res = await fetch(API_BASE + path, {
+    method: opts.method || "GET",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "出错了，稍后再试");
+  return data;
+}
+function fmtTime(iso) {
+  const d = new Date(iso), diff = (Date.now() - d) / 1000;
+  if (diff < 60) return "刚刚";
+  if (diff < 3600) return Math.floor(diff / 60) + " 分钟前";
+  if (diff < 86400) return Math.floor(diff / 3600) + " 小时前";
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+const lvBadge = (a) => `<span class="lv ${a.level >= 7 ? "high" : ""}">Lv.${a.level} ${esc(a.title)}</span>`;
+function authorHead(a, iso, extra = "") {
+  return `<div class="post-head"><div class="ava">${esc(a.avatar_emoji)}</div>
+    <div><div class="name">${esc(a.nickname)} ${lvBadge(a)}</div>
+    <div class="time">${fmtTime(iso)}</div></div>${extra}</div>`;
+}
+function handleXp(r) {
+  if (r.user) { me = r.user; renderHeadMe(); if (currentView === "me") renderMe(); }
+  if (r.leveledUp) {
+    $("levelup-title").textContent = `升级啦！Lv.${r.user.level}`;
+    $("levelup-sub").textContent = `新称号「${r.user.title}」，继续聊，冲下一级！`;
+    $("levelup").classList.add("show");
+  } else if (r.gained > 0) toast(`+${r.gained} 经验 ⭐`);
+}
+function requireLogin() {
+  if (me) return true;
+  $("auth-overlay").classList.add("show");
+  return false;
+}
+
+/* ---------- 顶部与导航 ---------- */
+function renderHeadMe() {
+  $("head-me").innerHTML = me
+    ? `<button class="me-chip" onclick="switchView('me')"><span class="ava">${esc(me.avatar_emoji)}</span>Lv.${me.level}</button>`
+    : `<button class="btn btn-primary" style="padding:8px 18px" onclick="document.getElementById('auth-overlay').classList.add('show')">登录</button>`;
+  $("composer-hint").textContent = me ? "发帖 +10 经验" : "登录后就能发帖涨经验";
+}
+function switchView(v) {
+  currentView = v;
+  for (const name of ["feed", "chat", "me", "post"])
+    $("view-" + name).classList.toggle("hidden", name !== v);
+  document.querySelectorAll("nav.tabbar button").forEach((b) =>
+    b.classList.toggle("on", b.dataset.view === v || (v === "post" && b.dataset.view === "feed")));
+  clearInterval(chatTimer);
+  if (v === "chat") { loadChat(true); chatTimer = setInterval(() => loadChat(false), 4000); }
+  if (v === "me") { renderMe(); loadRank(); loadMyPosts(); }
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll("nav.tabbar button").forEach((b) =>
+  b.addEventListener("click", () => switchView(b.dataset.view)));
+
+/* ---------- 广场 ---------- */
+function postCard(p) {
+  const mine = me && p.author.id === me.id;
+  return `<article class="card">
+    ${authorHead(p.author, p.created_at, mine ? `<button class="del" onclick="deletePost(${p.id},event)">删除</button>` : "")}
+    <div onclick="openPost(${p.id})" style="cursor:pointer">
+      ${p.title ? `<div class="post-title">${esc(p.title)}</div>` : ""}
+      <div class="post-body">${esc(p.body)}</div>
+    </div>
+    <div class="post-actions">
+      <button class="act ${p.liked ? "liked" : ""}" onclick="toggleLike(${p.id},this)">
+        <span class="heart">${p.liked ? "❤️" : "🤍"}</span><span class="n">${p.like_count}</span></button>
+      <button class="act" onclick="openPost(${p.id})">💬 ${p.comment_count}</button>
+    </div></article>`;
+}
+async function loadFeed(reset = true) {
+  try {
+    const data = await api("/api/posts?limit=20" + (reset ? "" : "&before=" + feedBefore));
+    if (reset) $("post-list").innerHTML = "";
+    if (reset && !data.posts.length)
+      $("post-list").innerHTML = `<div class="empty"><span class="big">🌱</span>广场还空着<br>发第一帖，抢个沙发吧</div>`;
+    $("post-list").insertAdjacentHTML("beforeend", data.posts.map(postCard).join(""));
+    if (data.posts.length) feedBefore = data.posts[data.posts.length - 1].id;
+    $("load-more").classList.toggle("hidden", !data.hasMore);
+  } catch (e) { toast(e.message); }
+}
+$("load-more").addEventListener("click", () => loadFeed(false));
+$("post-submit").addEventListener("click", async () => {
+  if (!requireLogin()) return;
+  const title = $("post-title").value.trim(), body = $("post-body").value.trim();
+  if (!body) return toast("写点内容再发吧");
+  $("post-submit").disabled = true;
+  try {
+    const r = await api("/api/posts", { method: "POST", body: { title, body } });
+    $("post-title").value = ""; $("post-body").value = "";
+    handleXp(r); loadFeed(true);
+  } catch (e) { toast(e.message); }
+  $("post-submit").disabled = false;
+});
+async function toggleLike(id, btn) {
+  if (!requireLogin()) return;
+  try {
+    const r = await api(`/api/posts/${id}/like`, { method: "POST" });
+    btn.classList.toggle("liked", r.liked);
+    btn.querySelector(".heart").textContent = r.liked ? "❤️" : "🤍";
+    btn.querySelector(".n").textContent = r.like_count;
+  } catch (e) { toast(e.message); }
+}
+async function deletePost(id, ev) {
+  ev.stopPropagation();
+  if (!confirm("删掉这帖？评论和点赞也会一起没。")) return;
+  try { await api(`/api/posts/${id}`, { method: "DELETE" }); toast("已删除"); loadFeed(true); loadMyPosts(); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------- 帖子详情 ---------- */
+async function openPost(id) {
+  currentPostId = id;
+  try {
+    const { post, comments } = await api(`/api/posts/${id}`);
+    $("post-detail").innerHTML = postCard({ ...post, comment_count: comments.length });
+    $("comment-list").innerHTML = comments.length ? comments.map((c) => `
+      <div class="comment"><div class="ava">${esc(c.author.avatar_emoji)}</div>
+        <div><div class="name" style="font-size:13.5px">${esc(c.author.nickname)} ${lvBadge(c.author)}
+          <span class="time" style="font-weight:400">${fmtTime(c.created_at)}</span></div>
+        <div class="body">${esc(c.body)}</div></div></div>`).join("")
+      : `<div class="empty" style="padding:22px">还没有评论，来抢沙发 🛋️</div>`;
+    switchView("post");
+  } catch (e) { toast(e.message); }
+}
+$("back-btn").addEventListener("click", () => { switchView("feed"); loadFeed(true); });
+$("comment-submit").addEventListener("click", async () => {
+  if (!requireLogin()) return;
+  const body = $("comment-body").value.trim();
+  if (!body) return toast("写点内容再评论");
+  $("comment-submit").disabled = true;
+  try {
+    const r = await api(`/api/posts/${currentPostId}/comments`, { method: "POST", body: { body } });
+    $("comment-body").value = ""; handleXp(r); openPost(currentPostId);
+  } catch (e) { toast(e.message); }
+  $("comment-submit").disabled = false;
+});
+
+/* ---------- 聊天室 ---------- */
+function msgHtml(m) {
+  const mine = me && m.author.id === me.id;
+  return `<div class="msg ${mine ? "mine" : ""}"><div class="ava">${esc(m.author.avatar_emoji)}</div>
+    <div class="bubble-wrap"><div class="who">${esc(m.author.nickname)} ${lvBadge(m.author)}<span>${fmtTime(m.created_at)}</span></div>
+    <div class="bubble">${esc(m.body)}</div></div></div>`;
+}
+async function loadChat(reset) {
+  try {
+    const { messages } = await api("/api/chat" + (reset ? "" : "?after=" + chatAfter));
+    if (reset) {
+      $("chat-list").innerHTML = messages.length ? messages.map(msgHtml).join("")
+        : `<div class="empty"><span class="big">👋</span>聊天室静悄悄<br>发第一条消息热热场</div>`;
+    } else if (messages.length) {
+      const empty = $("chat-list").querySelector(".empty"); if (empty) empty.remove();
+      $("chat-list").insertAdjacentHTML("beforeend", messages.map(msgHtml).join(""));
+    }
+    if (messages.length) {
+      chatAfter = messages[messages.length - 1].id;
+      window.scrollTo({ top: document.body.scrollHeight, behavior: reset ? "auto" : "smooth" });
+    }
+  } catch (e) { if (reset) toast(e.message); }
+}
+async function sendChat() {
+  if (!requireLogin()) return;
+  const input = $("chat-input"), body = input.value.trim();
+  if (!body) return;
+  input.value = "";
+  try {
+    const r = await api("/api/chat", { method: "POST", body: { body } });
+    handleXp(r); loadChat(false);
+  } catch (e) { toast(e.message); input.value = body; }
+  input.focus();
+}
+$("chat-send").addEventListener("click", sendChat);
+$("chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+
+/* ---------- 我的 ---------- */
+function renderMe() {
+  if (!me) {
+    $("me-area").innerHTML = `<div class="card empty"><span class="big">⭐</span>
+      登录后这里是你的主页<br>等级、经验、帖子都在这<br><br>
+      <button class="btn btn-primary" onclick="document.getElementById('auth-overlay').classList.add('show')">登录 / 注册</button></div>`;
+    $("my-posts").innerHTML = "";
+    return;
+  }
+  const pct = Math.round(me.progress * 100);
+  $("me-area").innerHTML = `
+    <div class="card profile-card">
+      <div class="post-head"><div class="ava">${esc(me.avatar_emoji)}</div>
+        <div><div class="name">${esc(me.nickname)} ${lvBadge(me)}</div>
+        <div class="time">@${esc(me.username)} · ${new Date(me.created_at).toLocaleDateString("zh-CN")} 加入</div></div></div>
+      <div class="xp-bar"><i style="width:${pct}%"></i></div>
+      <div class="xp-text">${me.nextXp ? `经验 ${me.xp} / ${me.nextXp}，还差 ${me.nextXp - me.xp} 升 Lv.${me.level + 1}` : `经验 ${me.xp}，已满级，传奇夜行者本者 🏆`}</div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:4px">改昵称和头像</div>
+      <input id="nick-input" class="field" maxlength="20" value="${esc(me.nickname)}">
+      <div class="emoji-row">${EMOJIS.map((e) =>
+        `<button class="${e === me.avatar_emoji ? "on" : ""}" onclick="pickEmoji(this,'${e}')">${e}</button>`).join("")}</div>
+      <button class="btn btn-primary btn-block" id="profile-save">保存</button>
+      <button class="btn btn-block" id="logout-btn" style="margin-top:8px;color:#c0392b">退出登录</button>
+    </div>`;
+  $("profile-save").addEventListener("click", async () => {
+    try {
+      const r = await api("/api/me", { method: "PATCH",
+        body: { nickname: $("nick-input").value.trim(), avatar_emoji: pickedEmoji || me.avatar_emoji } });
+      me = r.user; pickedEmoji = ""; renderHeadMe(); renderMe(); toast("保存好啦 ✨");
+    } catch (e) { toast(e.message); }
+  });
+  $("logout-btn").addEventListener("click", async () => {
+    try { await api("/api/logout", { method: "POST" }); } catch {}
+    token = ""; me = null; localStorage.removeItem("yh_token");
+    renderHeadMe(); renderMe(); loadFeed(true); toast("已退出，下次见 👋");
+  });
+}
+let pickedEmoji = "";
+function pickEmoji(btn, e) {
+  pickedEmoji = e;
+  btn.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+}
+async function loadRank() {
+  try {
+    const { users } = await api("/api/leaderboard");
+    $("rank-list").innerHTML = users.length ? users.map((u, i) => `
+      <div class="rank-row"><div class="rank-no">${["🥇","🥈","🥉"][i] || i + 1}</div>
+        <div class="ava" style="width:38px;height:38px;font-size:20px">${esc(u.avatar_emoji)}</div>
+        <div class="grow"><div class="name" style="font-size:14.5px">${esc(u.nickname)} ${lvBadge(u)}</div></div>
+        <div class="rank-xp">${u.xp} 经验</div></div>`).join("")
+      : `<div class="empty">还没人上榜，等你来</div>`;
+  } catch (e) { toast(e.message); }
+}
+async function loadMyPosts() {
+  if (!me) return;
+  try {
+    const { posts } = await api("/api/me/posts");
+    $("my-posts").innerHTML = posts.length ? posts.map(postCard).join("")
+      : `<div class="empty"><span class="big">📝</span>还没发过帖<br>去广场发第一帖吧</div>`;
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------- 登录注册 ---------- */
+function setAuthMode(mode) {
+  authMode = mode;
+  $("seg-login").classList.toggle("on", mode === "login");
+  $("seg-register").classList.toggle("on", mode === "register");
+  $("auth-submit").textContent = mode === "login" ? "登录" : "注册并进入广场";
+  $("auth-password").autocomplete = mode === "login" ? "current-password" : "new-password";
+}
+$("seg-login").addEventListener("click", () => setAuthMode("login"));
+$("seg-register").addEventListener("click", () => setAuthMode("register"));
+$("auth-close").addEventListener("click", () => $("auth-overlay").classList.remove("show"));
+$("auth-overlay").addEventListener("click", (e) => { if (e.target === $("auth-overlay")) $("auth-overlay").classList.remove("show"); });
+$("auth-submit").addEventListener("click", async () => {
+  const username = $("auth-username").value.trim(), password = $("auth-password").value;
+  if (!username || !password) return toast("用户名和密码都要填");
+  $("auth-submit").disabled = true;
+  try {
+    const r = await api("/api/" + authMode, { method: "POST", body: { username, password } });
+    token = r.token; me = r.user; localStorage.setItem("yh_token", token);
+    $("auth-overlay").classList.remove("show");
+    renderHeadMe(); loadFeed(true);
+    toast(authMode === "register" ? `欢迎来到夜火广场，${me.nickname} 🎉` : `回来啦，${me.nickname} 👋`);
+    if (currentView === "me") { renderMe(); loadMyPosts(); }
+    if (currentView === "chat") loadChat(true);
+  } catch (e) { toast(e.message); }
+  $("auth-submit").disabled = false;
+});
+$("auth-password").addEventListener("keydown", (e) => { if (e.key === "Enter") $("auth-submit").click(); });
+
+/* ---------- 启动 ---------- */
+(async () => {
+  renderHeadMe();
+  if (token) {
+    try { me = (await api("/api/me")).user; renderHeadMe(); }
+    catch { token = ""; localStorage.removeItem("yh_token"); }
+  }
+  loadFeed(true);
+})();
+</script>
+</body>
+</html>

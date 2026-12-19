@@ -1,0 +1,8 @@
+name = "yehuo-square-api"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yehuo-square-db"
+database_id = "150ea186-648d-476e-ba22-8be0815df93a"
