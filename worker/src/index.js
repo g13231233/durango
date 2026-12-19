@@ -351,6 +351,22 @@ export default {
         return json(request, { user: publicUser(me) });
       }
 
+      if (path === "/api/me/password" && method === "POST") {
+        const body = await readJson(request) || {};
+        const oldPw = String(body.old_password || ""), newPw = String(body.new_password || "");
+        if (newPw.length < 8 || newPw.length > 128) return json(request, { error: "新密码需 8-128 位" }, 400);
+        const candidate = await hashPassword(oldPw, me.password_salt);
+        if (!timingSafeEqual(candidate, me.password_hash)) return json(request, { error: "原密码不对" }, 401);
+        const salt = randomHex(16);
+        await env.DB.prepare("UPDATE users SET password_salt=?, password_hash=? WHERE id=?")
+          .bind(salt, await hashPassword(newPw, salt), me.id).run();
+        // 旧 token 失效：只保留当前会话
+        const auth = request.headers.get("Authorization") || "";
+        await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?")
+          .bind(me.id, await sha256Hex(auth.slice(7))).run();
+        return json(request, { ok: true });
+      }
+
       if (path === "/api/me/posts" && method === "GET") {
         const rows = (await env.DB.prepare(
           `SELECT p.id,p.title,p.body,p.created_at, ${AUTHOR},
