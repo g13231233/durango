@@ -2,9 +2,10 @@
 
 关总的社交小站：发帖、评论、公共聊天室，聊天涨经验升级。2026-12-19 上线。
 
-- 前端：https://yehuo-square.pages.dev （Cloudflare Pages，`frontend/index.html` 单页应用，原生 JS）
-- 后端：https://yehuo-square-api.wasteland-dulan.workers.dev （Cloudflare Worker + D1，`worker/`）
-- GitHub 本仓库只存代码；域名 daoyidle.com 尚未绑定（绑定会替换现有网页，待关总拍板）
+- 正式地址：https://chat.daoyidle.com （Cloudflare Pages，`frontend/index.html` 单页应用，原生 JS）
+- 备用地址：https://yehuo-square.pages.dev
+- 后端：Cloudflare Worker + D1（`worker/`）；浏览器只访问本站域名，`/api/*` 由 `frontend/_worker.js`（Pages 高级模式）同域代理转发到后端 Worker，国内直连不用挂 VPN
+- GitHub 本仓库只存代码
 
 ## 功能
 注册/登录/退出、发帖（标题可选）+帖子流加载更多、帖子评论、公共聊天室（4 秒轮询）、
@@ -34,7 +35,8 @@ CORS 只允许本站域名。
 ## 部署
 - 后端：`worker/schema.sql` 建表（D1 `yehuo-square-db`），Worker 名 `yehuo-square-api`，绑定 D1 为 `DB`。
   有 wrangler 时在 `worker/` 下 `wrangler deploy`。
-- 前端：把 `frontend/index.html` 部署到 Cloudflare Pages 项目 `yehuo-square`（Direct Upload）。
+- 前端：把 `frontend/`（index.html + _worker.js + _routes.json）部署到 Cloudflare Pages 项目 `yehuo-square`（Direct Upload，部署表单需带 `_worker.bundle` 与 `_routes.json`）。
+- 域名绑定：阿里云只加一条 CNAME——主机记录 `chat`，记录值 `yehuo-square.pages.dev`；再在 Pages 项目里添加自定义域名 `chat.daoyidle.com`，等状态 active 后 https://chat.daoyidle.com 即可访问（2026-12-19 已绑定生效）。
 - 本地测试：`node test.mjs`（node:sqlite 模拟 D1，15 项）。
 
 ## 旧页面

@@ -250,7 +250,7 @@ nav.tabbar button.on{color:var(--accent)}
 </div></div>
 
 <script>
-const API_BASE = "https://yehuo-square-api.wasteland-dulan.workers.dev";
+const API_BASE = ""; // 同域 /api/*，由 Pages Functions 代理到后端 Worker
 const EMOJIS = ["🦊","🐱","🐼","🐰","🦉","🐯","🐸","🦄","🐙","🍑","🐶","🦁","🐨","🍓","⚡","🌙"];
 let token = localStorage.getItem("yh_token") || "";
 let me = null, currentView = "feed", currentPostId = null;
